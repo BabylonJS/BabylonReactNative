@@ -80,6 +80,12 @@ set(BABYLON_REACT_NATIVE_SHARED_DIR "${CMAKE_CURRENT_LIST_DIR}/../shared")
 set(BABYLON_NATIVE_PLUGIN_NATIVEENGINE_WEBP OFF CACHE BOOL "")
 add_subdirectory(${BABYLON_REACT_NATIVE_SHARED_DIR} ${CMAKE_CURRENT_BINARY_DIR}/shared)
 
+# bx uses __builtin_thread_pointer, which clang lowers to __aeabi_read_tp on armv7 by default.
+# Bionic doesn't export that symbol, so read the thread pointer register directly.
+if(ANDROID_ABI STREQUAL "armeabi-v7a")
+    target_compile_options(bx PRIVATE -mtp=cp15)
+endif()
+
 if (TARGET NativeXr)
     disable_warnings(NativeXr)
 endif()
