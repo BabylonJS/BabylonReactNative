@@ -73,11 +73,17 @@ target_include_directories(reactnative INTERFACE ${REACTNATIVE_DIR}/ReactCommon/
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}/")
 
 set(BABYLON_NATIVE_BUILD_APPS OFF CACHE BOOL "")
+# Babylon Native builds with -fno-rtti by default, which breaks embedding in React Native:
+# - React Native's JSI headers use dynamic_cast, including from templates instantiated
+#   by Babylon Native targets.
+# - Without RTTI, clang emits hidden local copies of the standard exception type_info
+#   (std::exception, std::invalid_argument, ...). When the static libraries are linked
+#   into the host app, catch clauses in app code can bind to those copies and fail
+#   to match exceptions thrown by libc++, terminating the process.
+set(BABYLON_NATIVE_ENABLE_RTTI ON CACHE BOOL "")
 
 set(BABYLON_REACT_NATIVE_SHARED_DIR "${CMAKE_CURRENT_LIST_DIR}/../../react-native/shared")
 add_subdirectory(${BABYLON_REACT_NATIVE_SHARED_DIR} ${CMAKE_CURRENT_BINARY_DIR}/shared)
-
-enable_babylon_native_rtti("${BABYLON_REACT_NATIVE_SHARED_DIR}")
 
 add_library(BabylonNative ${SHARED_SOURCES})
 

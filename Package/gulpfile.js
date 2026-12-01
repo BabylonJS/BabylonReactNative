@@ -253,7 +253,7 @@ const createPackage = async () => {
   exec('npm pack', 'Assembled');
 };
 
-const COMMIT_ID = '37d30f54649543290ad25c6c3626c247c1372773';
+const COMMIT_ID = '57d591c8acd08770eb02177e066a8d73e20546b5';
 const ZIP_URL = `https://github.com/BabylonJS/BabylonNative/archive/${COMMIT_ID}.zip`;
 const TARGET_DIR = path.resolve(__dirname, '../Modules/@babylonjs/react-native/shared/BabylonNative');
 const ZIP_PATH = path.join(TARGET_DIR, `${COMMIT_ID}.zip`);
@@ -418,11 +418,12 @@ const buildBabylonNativeSourceTree = async () => {
   // Keep only the 3rdparty folders that bgfx/src actually includes:
   // renderdoc (debug_renderdoc.cpp), metal-cpp (renderer_mtl.h), h264 (video.h),
   // plus stb/sdf.
-  deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/bgfx.cmake-src/bgfx/3rdparty`, ['renderdoc', 'stb', 'sdf', 'metal-cpp', 'h264']);
-  deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/bgfx.cmake-src/bgfx/examples`,['common']);
-  deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/bgfx.cmake-src/bgfx/bindings`);
-  deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/bgfx.cmake-src/bgfx/docs`);
-  deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/bgfx.cmake-src/bgfx/tools`);
+  deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/bgfx-src/3rdparty`, ['renderdoc', 'stb', 'sdf', 'metal-cpp', 'h264']);
+  deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/bgfx-src/examples`,['common']);
+  deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/bgfx-src/bindings`);
+  deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/bgfx-src/docs`);
+  deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/bgfx-src/tools`);
+  deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/bx-src/tests`);
   deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/spirv-cross-src/reference`);
   deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/spirv-cross-src/shaders`);
   deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/spirv-cross-src/shaders-msl`);
@@ -433,7 +434,8 @@ const buildBabylonNativeSourceTree = async () => {
   deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/arcore-android-sdk-src/media`);
   deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/arcore-android-sdk-src/samples`);
   deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/arcore-android-sdk-src/tools`);
-  deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/jsruntimehost-src/Tests`);
+  deleteFolderRecursive(`${UNZIP_FOLDER}/Dependencies/JsRuntimeHost/Tests`);
+  deleteFolderRecursive(`${UNZIP_FOLDER}/Dependencies/UrlLib/Tests`);
 }
 
 const copyFiles = gulp.series(copyCommonFiles, copySharedFiles, copyAndroidARCoreFiles , copyiOSARKitFiles, copyIOSFiles, copyAndroidFiles, copyWindowsFiles);
