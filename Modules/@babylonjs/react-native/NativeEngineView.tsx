@@ -1,16 +1,12 @@
-import { Component, SyntheticEvent } from 'react';
-import { requireNativeComponent, ViewProps } from 'react-native';
+import type { HostComponent } from 'react-native';
+import EngineViewNativeComponent, { Commands, NativeProps } from './spec/EngineViewNativeComponent';
 
 declare const global: any;
 
-export interface NativeEngineViewProps extends ViewProps {
-    isTransparent: boolean;
-    antiAliasing: number;
-    androidView: string;
-    onSnapshotDataReturned?: (event: SyntheticEvent) => void;
-}
+export type NativeEngineViewProps = NativeProps;
 
-export const NativeEngineView: {
-    prototype: Component<NativeEngineViewProps>;
-    new(props: Readonly<NativeEngineViewProps>): Component<NativeEngineViewProps>;
-} = global['EngineView'] || (global['EngineView'] = requireNativeComponent('EngineView'));
+// Cache the host component globally so that registering it twice (e.g. when multiple copies of this package are bundled) does not fail.
+export const NativeEngineView: HostComponent<NativeEngineViewProps> =
+    global['EngineView'] || (global['EngineView'] = EngineViewNativeComponent);
+
+export const NativeEngineViewCommands = Commands;

@@ -52,6 +52,11 @@ const clean = async () => {
 const buildTypeScript = async () => {
   exec('node node_modules/typescript/bin/tsc --noEmit false --outDir ../../../Package/Assembled', '../Modules/@babylonjs/react-native');
 
+  // Codegen specs must ship as typed TypeScript sources: React Native codegen (native builds) and the
+  // Babel static view config plugin (Metro) both parse their type annotations. Drop the compiled output.
+  shelljs.rm('-f', 'Assembled/spec/*.js', 'Assembled/spec/*.js.map', 'Assembled/spec/*.d.ts');
+  shelljs.cp('../Modules/@babylonjs/react-native/spec/*.ts', 'Assembled/spec/');
+
   // Update the 'main' property in package.json to be 'index.js' instead of 'index.ts'
   const packageJson = JSON.parse(fs.readFileSync('Assembled/package.json'));
 

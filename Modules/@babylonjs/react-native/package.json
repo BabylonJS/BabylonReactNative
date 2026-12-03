@@ -24,6 +24,19 @@
     "license": "MIT",
     "licenseFilename": "LICENSE",
     "readmeFilename": "README.md",
+    "codegenConfig": {
+        "name": "BabylonReactNativeSpec",
+        "type": "all",
+        "jsSrcsDir": "spec",
+        "android": {
+            "javaPackageName": "com.babylonreactnative"
+        },
+        "windows": {
+            "namespace": "BabylonReactNativeCodegen",
+            "outputDirectory": "windows/BabylonReactNative/codegen",
+            "separateDataTypes": true
+        }
+    },
     "dependencies": {
         "base-64": "^0.1.0",
         "cmake-runtime": "3.31.0",
