@@ -53,6 +53,8 @@ jobs:
 
       - name: Generate Windows project
         run: node generate-windows-test-app.mjs
+        env:
+          BABYLON_RN_WINDOWS_ARCH: paper
         working-directory: ./Apps/Playground
 
       - name: Build packaged Windows consumer

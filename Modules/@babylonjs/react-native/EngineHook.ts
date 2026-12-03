@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
-import { PERMISSIONS, check, request } from 'react-native-permissions';
 import { Engine, WebXRSessionManager, WebXRExperienceHelper, Color4, Tools, VideoTexture } from '@babylonjs/core';
 import { ReactNativeEngine } from './ReactNativeEngine';
 import { ensureInitialized } from './BabylonModule';
@@ -24,6 +23,14 @@ class DOMException {
 
 // Requests the camera permission and throws if the permission could not be granted
 async function requestCameraPermissionAsync() : Promise<void> {
+    if (Platform.OS !== "android" && Platform.OS !== "ios") {
+        throw new DOMException(DOMError.NotSupportedError);
+    }
+
+    // Loaded lazily because react-native-permissions is only needed on Android/iOS, and its Windows native module
+    // is not registered as a TurboModule on the New Architecture, which would throw at import time.
+    const { PERMISSIONS, check, request } = require('react-native-permissions') as typeof import('react-native-permissions');
+
     const cameraPermission = Platform.select({
         android: PERMISSIONS.ANDROID.CAMERA,
         ios: PERMISSIONS.IOS.CAMERA,

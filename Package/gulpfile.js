@@ -238,7 +238,32 @@ const validateAssembled = async () => {
     'Assembled/windows/BabylonReactNative/ReactPackageProvider.h',
     'Assembled/windows/BabylonReactNative/ReactPackageProvider.idl',
     'Assembled/windows/BabylonReactNative/resource.h',
-    'Assembled/windows/CMakeLists.txt'
+    'Assembled/windows/CMakeLists.txt',
+
+    'Assembled/spec',
+    'Assembled/spec/EngineViewNativeComponent.ts',
+    'Assembled/spec/NativeBabylonModule.ts',
+    'Assembled/android/src/newarch',
+    'Assembled/android/src/newarch/java',
+    'Assembled/android/src/newarch/java/com',
+    'Assembled/android/src/newarch/java/com/babylonreactnative',
+    'Assembled/android/src/newarch/java/com/babylonreactnative/EngineViewManagerSpec.java',
+    'Assembled/android/src/newarch/java/com/babylonreactnative/ReactContextHelper.java',
+    'Assembled/android/src/oldarch',
+    'Assembled/android/src/oldarch/java',
+    'Assembled/android/src/oldarch/java/com',
+    'Assembled/android/src/oldarch/java/com/babylonreactnative',
+    'Assembled/android/src/oldarch/java/com/babylonreactnative/EngineViewManagerSpec.java',
+    'Assembled/android/src/oldarch/java/com/babylonreactnative/NativeBabylonModuleSpec.java',
+    'Assembled/android/src/oldarch/java/com/babylonreactnative/ReactContextHelper.java',
+    'Assembled/windows/BabylonReactNative/codegen',
+    'Assembled/windows/BabylonReactNative/codegen/NativeBabylonModuleSpec.g.h',
+    'Assembled/windows/BabylonReactNative/codegen/react',
+    'Assembled/windows/BabylonReactNative/codegen/react/components',
+    'Assembled/windows/BabylonReactNative/codegen/react/components/BabylonReactNativeSpec',
+    'Assembled/windows/BabylonReactNative/codegen/react/components/BabylonReactNativeSpec/EngineView.g.h',
+    'Assembled/windows/BabylonReactNative/EngineViewComponent.cpp',
+    'Assembled/windows/BabylonReactNative/EngineViewComponent.h',
   ];
 
   const actual = glob.sync('Assembled/**/*', {ignore: [

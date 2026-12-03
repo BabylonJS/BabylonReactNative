@@ -11,8 +11,9 @@
         "@babylonjs/core": "9.0.0",
         "@babylonjs/loaders": "9.0.0",
         "@babylonjs/react-native": "file:../../Modules/@babylonjs/react-native",
-        "@react-native-community/slider": "^4.2.2",
+        "@react-native-community/slider": "^5.2.2",
         "@react-native/new-app-screen": "^0.81.4",
+        "@rnx-kit/metro-config": "2.2.6",
         "base-64": "^1.0.0",
         "react": "19.1.4",
         "react-native": "^0.81.4",
@@ -11380,7 +11381,9 @@
       }
     },
     "node_modules/@react-native-community/slider": {
-      "version": "4.5.7",
+      "version": "5.2.2",
+      "resolved": "https://registry.npmjs.org/@react-native-community/slider/-/slider-5.2.2.tgz",
+      "integrity": "sha512-KdWURcFqHZ/nvQwt9S7P2PHBREl83GZeflWZU1VpR/qJ+lF/mdiOBZshJQztE2hBDgW5iBIrRb3RY9uAie5k/w==",
       "license": "MIT"
     },
     "node_modules/@react-native-windows/cli": {
@@ -12168,6 +12171,30 @@
         }
       }
     },
+    "node_modules/@rnx-kit/metro-config": {
+      "version": "2.2.6",
+      "resolved": "https://registry.npmjs.org/@rnx-kit/metro-config/-/metro-config-2.2.6.tgz",
+      "integrity": "sha512-iptQ5DOxDVy8N43e87LBDrk3wV5FOSr4TJngoVUV4pFgoNtVdwsh8aBeOxZDUsnGYEZPOY1m0b+09E0L5H7e3A==",
+      "license": "MIT",
+      "dependencies": {
+        "@rnx-kit/tools-node": "^3.0.0",
+        "@rnx-kit/tools-react-native": "^2.3.1",
+        "@rnx-kit/tools-workspaces": "^0.2.6"
+      },
+      "engines": {
+        "node": ">=16.17"
+      },
+      "peerDependencies": {
+        "@react-native/metro-config": "*",
+        "react": "*",
+        "react-native": "*"
+      },
+      "peerDependenciesMeta": {
+        "@react-native/metro-config": {
+          "optional": true
+        }
+      }
+    },
     "node_modules/@rnx-kit/react-native-host": {
       "version": "0.5.16",
       "dev": true,
@@ -12181,7 +12208,6 @@
     },
     "node_modules/@rnx-kit/tools-filesystem": {
       "version": "0.2.0",
-      "dev": true,
       "license": "MIT",
       "engines": {
         "node": ">=18.12"
@@ -12197,7 +12223,6 @@
     },
     "node_modules/@rnx-kit/tools-node": {
       "version": "3.0.4",
-      "dev": true,
       "license": "MIT",
       "dependencies": {
         "@rnx-kit/types-node": "^1.0.0"
@@ -12208,7 +12233,6 @@
     },
     "node_modules/@rnx-kit/tools-react-native": {
       "version": "2.3.7",
-      "dev": true,
       "license": "MIT",
       "dependencies": {
         "@rnx-kit/tools-filesystem": "^0.2.0",
@@ -12219,9 +12243,62 @@
         "node": ">=16.17"
       }
     },
+    "node_modules/@rnx-kit/tools-workspaces": {
+      "version": "0.2.6",
+      "resolved": "https://registry.npmjs.org/@rnx-kit/tools-workspaces/-/tools-workspaces-0.2.6.tgz",
+      "integrity": "sha512-h+uPcQm0hcbI9FBDqSoUxHJEqxfuKxxQA8pk28bXxk1lYTdLOzb0065wQe2LtpElfvoUMmGGK9qkdgBu3LdTYA==",
+      "license": "MIT",
+      "dependencies": {
+        "fast-glob": "^3.2.7",
+        "find-up": "^5.0.0",
+        "js-yaml": "^5.2.3",
+        "micromatch": "^4.0.0",
+        "strip-json-comments": "^3.1.1"
+      },
+      "engines": {
+        "node": ">=16.17"
+      }
+    },
+    "node_modules/@rnx-kit/tools-workspaces/node_modules/argparse": {
+      "version": "3.0.4",
+      "resolved": "https://registry.npmjs.org/argparse/-/argparse-3.0.4.tgz",
+      "integrity": "sha512-fwWK3Zq22l4XJJjx5mcBHGikIk+hJqO+32dPm0Jur7+rtG5x1scOjSfdT9ZKeWHPpsya/l0HHK4tDImBkTrtvA==",
+      "funding": [
+        {
+          "type": "github",
+          "url": "https://github.com/sponsors/puzrin"
+        },
+        {
+          "type": "github",
+          "url": "https://github.com/sponsors/nodeca"
+        }
+      ],
+      "license": "PSF-2.0"
+    },
+    "node_modules/@rnx-kit/tools-workspaces/node_modules/js-yaml": {
+      "version": "5.5.0",
+      "resolved": "https://registry.npmjs.org/js-yaml/-/js-yaml-5.5.0.tgz",
+      "integrity": "sha512-paNr4LFIFPjeeSmwNYdrb8FafLLG/Cr2Af3GjbsHJ5CxIjH4r0c2emlmRdAtpPAieP1gRVzk6buBbVP5gBMGAg==",
+      "funding": [
+        {
+          "type": "github",
+          "url": "https://github.com/sponsors/puzrin"
+        },
+        {
+          "type": "github",
+          "url": "https://github.com/sponsors/nodeca"
+        }
+      ],
+      "license": "MIT",
+      "dependencies": {
+        "argparse": "^3.0.3"
+      },
+      "bin": {
+        "js-yaml": "bin/js-yaml.mjs"
+      }
+    },
     "node_modules/@rnx-kit/types-bundle-config": {
       "version": "1.0.0",
-      "dev": true,
       "license": "MIT",
       "dependencies": {
         "@rnx-kit/types-metro-serializer-esbuild": "^1.0.0",
@@ -12243,7 +12320,6 @@
     },
     "node_modules/@rnx-kit/types-kit-config": {
       "version": "1.0.0",
-      "dev": true,
       "license": "MIT",
       "dependencies": {
         "@rnx-kit/types-bundle-config": "^1.0.0"
@@ -12254,7 +12330,6 @@
     },
     "node_modules/@rnx-kit/types-metro-serializer-esbuild": {
       "version": "1.0.1",
-      "dev": true,
       "license": "MIT",
       "engines": {
         "node": ">=18.12"
@@ -12262,7 +12337,6 @@
     },
     "node_modules/@rnx-kit/types-node": {
       "version": "1.0.0",
-      "dev": true,
       "license": "MIT",
       "dependencies": {
         "@rnx-kit/types-kit-config": "^1.0.0"
@@ -12273,7 +12347,6 @@
     },
     "node_modules/@rnx-kit/types-plugin-cyclic-dependencies": {
       "version": "1.0.0",
-      "dev": true,
       "license": "MIT",
       "engines": {
         "node": ">=18.12"
@@ -12281,7 +12354,6 @@
     },
     "node_modules/@rnx-kit/types-plugin-duplicates-checker": {
       "version": "1.0.0",
-      "dev": true,
       "license": "MIT",
       "engines": {
         "node": ">=18.12"
@@ -12289,7 +12361,6 @@
     },
     "node_modules/@rnx-kit/types-plugin-typescript": {
       "version": "1.0.0",
-      "dev": true,
       "license": "MIT",
       "engines": {
         "node": ">=18.12"
@@ -19694,7 +19765,6 @@
     },
     "node_modules/strip-json-comments": {
       "version": "3.1.1",
-      "dev": true,
       "license": "MIT",
       "engines": {
         "node": ">=8"

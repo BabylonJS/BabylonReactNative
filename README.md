@@ -161,7 +161,7 @@ Adjust `JAVA_HOME` for your distribution and architecture.
 
 #### Universal Windows Platform (UWP)
 
-Windows support is experimental and currently uses a UWP consumer with the legacy renderer, Hermes, and React Native Windows NuGet packages. From the repository root, prepare the Windows-specific Playground manifests **before** running developer setup:
+Windows support is experimental. The Playground uses Hermes and React Native Windows NuGet packages and, by default, generates a Win32 consumer using the **new architecture** (Fabric/Composition, bridgeless). Set `BABYLON_RN_WINDOWS_ARCH=paper` before generating the project (and before any autolinking) to get the legacy UWP consumer with the old architecture instead; the CI workflows use this legacy configuration. From the repository root, prepare the Windows-specific Playground manifests **before** running developer setup:
 
 ```powershell
 Copy-Item Apps\Playground\package-windows.json Apps\Playground\package.json -Force
@@ -176,7 +176,16 @@ These copies change tracked files locally; keep the Windows manifests and lockfi
 
 Project generation enables autolinking and NuGet mode. The module's MSBuild project now generates and builds its embedded Babylon Native sources with CMake and reuses the app's C++/WinRT projections; there is no `gulp buildUWP` task.
 
-Use the [Windows source-build workflow](.github/workflows/windows.yml) as the reference for the current x64 Release build, including `UseExperimentalNuget=true`, `ReactNativeNuGet.targets`, and the generated test-app C++20 settings. The [packaged-consumer workflow](.github/workflows/test_windows.yml) checks the same integration using the npm tarball.
+For the default new-architecture consumer, build and deploy the generated MSIX packaging project, for example from `Apps\Playground\windows`:
+
+```powershell
+MSBuild ..\node_modules\.generated\windows\Win32\ReactApp.Package.wapproj /p:Platform=x64 /p:Configuration=Release /p:UseExperimentalNuget=true /p:ForceImportAfterCppTargets=$PWD\ReactNativeNuGet.targets /p:WindowsAppSDKVerifyTransitiveDependencies=false /p:SolutionDir=$PWD\ /p:SolutionPath=$PWD\Playground.sln
+Add-AppxPackage -Register ReactApp.Package\bin\x64\Release\AppxManifest.xml
+```
+
+The new-architecture `EngineView` is a Fabric component that renders into a Composition drawing surface. Known new-architecture limitations on Windows: `@react-native-community/slider` is not linked (its Windows implementation is UWP-only), snapshots are not implemented, and `react-native-permissions` is not registered as a TurboModule (camera permission requests are only performed on Android and iOS).
+
+Use the [Windows source-build workflow](.github/workflows/windows.yml) as the reference for the current legacy x64 Release build, including `UseExperimentalNuget=true`, `ReactNativeNuGet.targets`, and the generated test-app C++20 settings. The [packaged-consumer workflow](.github/workflows/test_windows.yml) checks the same integration using the npm tarball.
 
 ### **Testing in the Playground App** ###
 
