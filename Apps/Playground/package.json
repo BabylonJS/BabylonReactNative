@@ -15,7 +15,6 @@
     "@babylonjs/react-native": "file:../../Modules/@babylonjs/react-native",
     "@react-native-community/slider": "^4.2.2",
     "@react-native/new-app-screen": "^0.81.6",
-    "@rnx-kit/metro-config": "2.1.0",
     "base-64": "^1.0.0",
     "react": "19.1.4",
     "react-native": "^0.81.6",
