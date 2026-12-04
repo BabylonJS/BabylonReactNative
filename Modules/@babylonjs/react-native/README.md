@@ -40,11 +40,20 @@ These are the resolved React Native versions in the committed Playground lockfil
 
 For 2.0.6 through 2.0.8, the Windows Playground locks React Native 0.81.6 with **React Native Windows pinned to 0.81.35** to match the published NuGet packages; 0.81.4 is only the lower bound of the manifest's `^0.81.4` React Native range. Windows project generation uses the legacy renderer and Hermes.
 
+#### React Native architecture
+
+The **legacy architecture is required**. The New Architecture (including bridgeless mode) is not supported; support is tracked in [#595](https://github.com/BabylonJS/BabylonReactNative/issues/595). On iOS, set `ENV['RCT_NEW_ARCH_ENABLED'] = '0'` at the top of your `Podfile`, before loading React Native's pod scripts, then rerun `pod install`. On Android, set `newArchEnabled=false` in `android/gradle.properties` and rebuild.
+
+React Native 0.82 and later remove the legacy architecture and are not supported. With the New Architecture enabled on 0.81, `EngineView` may report "Could not initialize Babylon Native": the current initialization checks `global.nativeCallSyncHook`, which is absent in bridgeless mode, just as it is during unsupported remote JavaScript debugging.
+
+#### Babylon Native versions and RTTI
+
 The Babylon.js column below records the package's `@babylonjs/core` peer dependency. The Babylon Native commits are the source pins in `Package/gulpfile.js` at the corresponding release tags.
 
 | Babylon React Native version | Babylon.js peer dependency | Babylon Native commit |
 | ---------------------------- | -------------------------- | --------------------- |
-| 2.0.8 / master               | >=9.0.0                    | [37d30f54649543290ad25c6c3626c247c1372773](https://github.com/BabylonJS/BabylonNative/commit/37d30f54649543290ad25c6c3626c247c1372773) |
+| Latest                       | >=9.0.0                    | [57d591c8acd08770eb02177e066a8d73e20546b5](https://github.com/BabylonJS/BabylonNative/commit/57d591c8acd08770eb02177e066a8d73e20546b5) |
+| 2.0.8                        | >=9.0.0                    | [37d30f54649543290ad25c6c3626c247c1372773](https://github.com/BabylonJS/BabylonNative/commit/37d30f54649543290ad25c6c3626c247c1372773) |
 | 2.0.7                        | >=9.0.0                    | [f4d9efbeeabcfec24105373b99e54fe147669fc1](https://github.com/BabylonJS/BabylonNative/commit/f4d9efbeeabcfec24105373b99e54fe147669fc1) |
 | 2.0.6                        | >=9.0.0                    | [feb0227be8890ec5dcd28c6bfc18275a98bf8d45](https://github.com/BabylonJS/BabylonNative/commit/feb0227be8890ec5dcd28c6bfc18275a98bf8d45) |
 | 2.0.5                        | >=9.0.0                    | [ce2edf0851e0c8483559832a4f8eb9d39c6b2f53](https://github.com/BabylonJS/BabylonNative/commit/ce2edf0851e0c8483559832a4f8eb9d39c6b2f53) |
@@ -55,6 +64,8 @@ The Babylon.js column below records the package's `@babylonjs/core` peer depende
 | 2.0.0                        | >=5.53.1                   | [9a50d722d493524e1b315dd48fed6b0ed6d062c8](https://github.com/BabylonJS/BabylonNative/commit/9a50d722d493524e1b315dd48fed6b0ed6d062c8) |
 
 2.0.7 updates Babylon Native and its JsRuntimeHost dependency, and removes obsolete `minz` library links from the iOS podspec and Windows project. The Babylon.js and React Native baselines are unchanged from 2.0.6.
+
+On master, Android and iOS builds set the Babylon Native CMake option `BABYLON_NATIVE_ENABLE_RTTI=ON`, enabling runtime type information (RTTI) throughout Babylon Native and its dependencies. React Native's JSI headers require RTTI for `dynamic_cast`. On iOS, disabling RTTI can also introduce local standard-exception type information in the static archives, preventing host catch clauses from matching libc++ exceptions (for example, `std::invalid_argument` from `std::stoi`) and causing `SIGABRT`. Keep RTTI enabled when embedding these archives; account for this build-option change when comparing binary sizes. The Windows RTTI configuration is unchanged.
 
 See the [release notes](https://github.com/BabylonJS/BabylonReactNative/releases) for changes and the [repository README](https://github.com/BabylonJS/BabylonReactNative#contributing) for local development and packaging instructions.
 
@@ -169,6 +180,29 @@ const MyComponent = () => {
 ```
 
 `useEngine` initially returns `undefined` and disposes the engine when its owning component unmounts. Dispose scenes created by an effect in that effect's cleanup.
+
+### `FontFace` and GUI text
+
+Babylon Native does not automatically provide system fonts to `@babylonjs/gui`. Register a TTF with the exported `FontFace` helper **after the engine initializes and before creating GUI text**; otherwise text can be invisible. Use the same family name for the registered font and the GUI control's `fontFamily`:
+
+```tsx
+import { FontFace } from '@babylonjs/react-native';
+import { AdvancedDynamicTexture, TextBlock } from '@babylonjs/gui';
+
+// Run during scene setup, after useEngine has returned an engine.
+const font = new FontFace('Arial', 'https://example.com/fonts/Arial.ttf');
+await font.load();
+if (!font.loaded) {
+    throw new Error('Failed to load the GUI font');
+}
+
+const gui = AdvancedDynamicTexture.CreateFullscreenUI('UI', true, scene);
+const label = new TextBlock('label', 'Hello Babylon');
+label.fontFamily = 'Arial';
+gui.addControl(label);
+```
+
+Replace the example URL with a reachable TTF you have permission to distribute, or pass an `ArrayBuffer` containing the font bytes. Install `@babylonjs/gui` at the same version as `@babylonjs/core`. `FontFace` is a partial native polyfill: `load()` registers the font with NativeCanvas, and `loaded` is a boolean, not the browser API's promise.
 
 ### `EngineView`
 

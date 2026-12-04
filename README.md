@@ -10,6 +10,7 @@ Babylon React Native brings the power and flexibility of [Babylon.js](https://gi
 ### Limitations
 
 1. Android and iOS are supported; support for Windows is experimental.
+1. The legacy React Native architecture is required. The New Architecture is not supported ([#595](https://github.com/BabylonJS/BabylonReactNative/issues/595)); React Native 0.82 and later cannot opt out and are incompatible. See the [architecture configuration](Modules/@babylonjs/react-native/README.md#react-native-architecture).
 1. Touch input is supported on Android and iOS; Windows also supports mouse input. Keyboard and controller input are not yet supported.
 1. Single view only - multiple views are not yet supported (only a single view can be displayed).
 
@@ -104,7 +105,7 @@ For Windows, use the manifest preparation and project generation steps in the [W
 
 ### **Configuring a Mac Dev Environment**
 
-For iOS, install [Xcode](https://developer.apple.com/xcode/) with its command line tools and [CocoaPods](https://cocoapods.org/). The current module requires **iOS 16.0 or later** and includes fixes for Xcode 26.
+For iOS, install [Xcode](https://developer.apple.com/xcode/) with its command line tools and [CocoaPods](https://cocoapods.org/). The current module requires **iOS 16.0 or later**. The Playground Podfile raises older pod deployment targets (including privacy bundles) to iOS 16 and builds only `fmt` as C++17 to avoid Xcode 27's consteval error; other targets keep React Native's C++ standard. Rerun `pod install` after updating the Podfile.
 
 For Android, install [Android Studio](https://developer.android.com/studio/), [Ninja](https://ninja-build.org/), and **JDK 17**. Follow the [React Native 0.81 environment setup](https://reactnative.dev/docs/0.81/set-up-your-environment) and install the SDK, build tools, and NDK selected by the app's Gradle configuration rather than the older NDK 23 toolchain.
 

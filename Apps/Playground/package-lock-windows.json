@@ -13,7 +13,6 @@
         "@babylonjs/react-native": "file:../../Modules/@babylonjs/react-native",
         "@react-native-community/slider": "^4.2.2",
         "@react-native/new-app-screen": "^0.81.4",
-        "@rnx-kit/metro-config": "2.1.0",
         "base-64": "^1.0.0",
         "react": "19.1.4",
         "react-native": "^0.81.4",
@@ -64,7 +63,7 @@
         "@types/react-test-renderer": "^16.9.2",
         "@types/semver": "^7.3.4",
         "eslint": "7.12.0",
-        "just-scripts": "^0.44.7",
+        "just-scripts": "^2.6.2",
         "prettier": "1.19.1",
         "react-native": "^0.81.6",
         "react-native-permissions": "^5.4.1",
@@ -12169,28 +12168,6 @@
         }
       }
     },
-    "node_modules/@rnx-kit/metro-config": {
-      "version": "2.1.0",
-      "license": "MIT",
-      "dependencies": {
-        "@rnx-kit/tools-node": "^3.0.0",
-        "@rnx-kit/tools-react-native": "^2.0.0",
-        "@rnx-kit/tools-workspaces": "^0.2.0"
-      },
-      "engines": {
-        "node": ">=16.17"
-      },
-      "peerDependencies": {
-        "@react-native/metro-config": "*",
-        "react": "*",
-        "react-native": "*"
-      },
-      "peerDependenciesMeta": {
-        "@react-native/metro-config": {
-          "optional": true
-        }
-      }
-    },
     "node_modules/@rnx-kit/react-native-host": {
       "version": "0.5.16",
       "dev": true,
@@ -12204,6 +12181,7 @@
     },
     "node_modules/@rnx-kit/tools-filesystem": {
       "version": "0.2.0",
+      "dev": true,
       "license": "MIT",
       "engines": {
         "node": ">=18.12"
@@ -12219,6 +12197,7 @@
     },
     "node_modules/@rnx-kit/tools-node": {
       "version": "3.0.4",
+      "dev": true,
       "license": "MIT",
       "dependencies": {
         "@rnx-kit/types-node": "^1.0.0"
@@ -12229,6 +12208,7 @@
     },
     "node_modules/@rnx-kit/tools-react-native": {
       "version": "2.3.7",
+      "dev": true,
       "license": "MIT",
       "dependencies": {
         "@rnx-kit/tools-filesystem": "^0.2.0",
@@ -12239,22 +12219,9 @@
         "node": ">=16.17"
       }
     },
-    "node_modules/@rnx-kit/tools-workspaces": {
-      "version": "0.2.3",
-      "license": "MIT",
-      "dependencies": {
-        "fast-glob": "^3.2.7",
-        "find-up": "^5.0.0",
-        "micromatch": "^4.0.0",
-        "read-yaml-file": "^2.1.0",
-        "strip-json-comments": "^3.1.1"
-      },
-      "engines": {
-        "node": ">=16.17"
-      }
-    },
     "node_modules/@rnx-kit/types-bundle-config": {
       "version": "1.0.0",
+      "dev": true,
       "license": "MIT",
       "dependencies": {
         "@rnx-kit/types-metro-serializer-esbuild": "^1.0.0",
@@ -12276,6 +12243,7 @@
     },
     "node_modules/@rnx-kit/types-kit-config": {
       "version": "1.0.0",
+      "dev": true,
       "license": "MIT",
       "dependencies": {
         "@rnx-kit/types-bundle-config": "^1.0.0"
@@ -12286,6 +12254,7 @@
     },
     "node_modules/@rnx-kit/types-metro-serializer-esbuild": {
       "version": "1.0.1",
+      "dev": true,
       "license": "MIT",
       "engines": {
         "node": ">=18.12"
@@ -12293,6 +12262,7 @@
     },
     "node_modules/@rnx-kit/types-node": {
       "version": "1.0.0",
+      "dev": true,
       "license": "MIT",
       "dependencies": {
         "@rnx-kit/types-kit-config": "^1.0.0"
@@ -12303,6 +12273,7 @@
     },
     "node_modules/@rnx-kit/types-plugin-cyclic-dependencies": {
       "version": "1.0.0",
+      "dev": true,
       "license": "MIT",
       "engines": {
         "node": ">=18.12"
@@ -12310,6 +12281,7 @@
     },
     "node_modules/@rnx-kit/types-plugin-duplicates-checker": {
       "version": "1.0.0",
+      "dev": true,
       "license": "MIT",
       "engines": {
         "node": ">=18.12"
@@ -12317,6 +12289,7 @@
     },
     "node_modules/@rnx-kit/types-plugin-typescript": {
       "version": "1.0.0",
+      "dev": true,
       "license": "MIT",
       "engines": {
         "node": ">=18.12"
@@ -18864,17 +18837,6 @@
       "dev": true,
       "license": "MIT"
     },
-    "node_modules/read-yaml-file": {
-      "version": "2.1.0",
-      "license": "MIT",
-      "dependencies": {
-        "js-yaml": "^4.0.0",
-        "strip-bom": "^4.0.0"
-      },
-      "engines": {
-        "node": ">=10.13"
-      }
-    },
     "node_modules/readable-stream": {
       "version": "3.6.2",
       "license": "MIT",
@@ -19708,6 +19670,7 @@
     },
     "node_modules/strip-bom": {
       "version": "4.0.0",
+      "dev": true,
       "license": "MIT",
       "engines": {
         "node": ">=8"
@@ -19731,6 +19694,7 @@
     },
     "node_modules/strip-json-comments": {
       "version": "3.1.1",
+      "dev": true,
       "license": "MIT",
       "engines": {
         "node": ">=8"
