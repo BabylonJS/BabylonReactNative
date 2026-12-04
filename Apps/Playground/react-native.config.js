@@ -23,16 +23,22 @@ const windowsFabric = process.env.BABYLON_RN_WINDOWS_ARCH !== "paper";
 
 module.exports = {
   ...(project ? { project } : undefined),
-  ...(windowsFabric
-    ? {
-        dependencies: {
+  dependencies: {
+    // Used only by the iOS/Android builds; keep its UWP implementation out of the Windows solution.
+    "react-native-config": {
+      platforms: {
+        windows: null,
+      },
+    },
+    ...(windowsFabric
+      ? {
           // The slider's Windows implementation is UWP/Paper-only and cannot be linked into the Fabric (Win32) test app.
           "@react-native-community/slider": {
             platforms: {
               windows: null,
             },
           },
-        },
-      }
-    : undefined),
+        }
+      : undefined),
+  },
 };

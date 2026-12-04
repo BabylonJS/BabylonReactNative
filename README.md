@@ -161,11 +161,9 @@ Adjust `JAVA_HOME` for your distribution and architecture.
 
 #### Universal Windows Platform (UWP)
 
-Windows support is experimental. The Playground uses Hermes and React Native Windows NuGet packages and, by default, generates a Win32 consumer using the **new architecture** (Fabric/Composition, bridgeless). Set `BABYLON_RN_WINDOWS_ARCH=paper` before generating the project (and before any autolinking) to get the legacy UWP consumer with the old architecture instead; the CI workflows use this legacy configuration. From the repository root, prepare the Windows-specific Playground manifests **before** running developer setup:
+Windows support is experimental. The Playground uses Hermes and React Native Windows NuGet packages and, by default, generates a Win32 consumer using the **new architecture** (Fabric/Composition, bridgeless). Set `BABYLON_RN_WINDOWS_ARCH=paper` before generating the project (and before any autolinking) to get the legacy UWP consumer with the old architecture instead; the CI workflows use this legacy configuration. The Playground uses a single `package.json` for all platforms. From the repository root:
 
 ```powershell
-Copy-Item Apps\Playground\package-windows.json Apps\Playground\package.json -Force
-Copy-Item Apps\Playground\package-lock-windows.json Apps\Playground\package-lock.json -Force
 cd Package
 node setup_dev.js
 cd ..\Apps\Playground
