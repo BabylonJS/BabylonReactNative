@@ -119,3 +119,7 @@ set_target_properties(BabylonNative PROPERTIES
     XCODE_ATTRIBUTE_ENABLE_BITCODE YES
     XCODE_GENERATE_SCHEME ON
 )
+
+if(BABYLON_REACT_NATIVE_TESTS_DIR)
+    include("${BABYLON_REACT_NATIVE_TESTS_DIR}/CMakeLists.txt")
+endif()

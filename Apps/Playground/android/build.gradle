@@ -16,6 +16,10 @@ buildscript {
 
 ext.arcoreVersion = '1.56.0'
 
+if (project.hasProperty('nativeSmokeTests')) {
+    apply from: '../../NativeTests/android/tests.gradle'
+}
+
 allprojects {
     repositories {
         maven {

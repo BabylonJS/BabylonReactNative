@@ -19,4 +19,25 @@ jobs:
       - name: Gulp (Android)
         run: npx gulp buildAndroid
         working-directory: ./Package
+
+      - name: Run native smoke tests (Android Emulator)
+        uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 45
+        env:
+          NATIVE_TEST_ABI: ${{ runner.arch == 'ARM64' && 'arm64-v8a' || 'x86_64' }}
+        with:
+          api-level: 35
+          arch: ${{ runner.arch == 'ARM64' && 'arm64-v8a' || 'x86_64' }}
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash Apps/NativeTests/run-android.sh
+
+      - name: Upload native test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-tests-android-source
+          path: |
+            Modules/@babylonjs/react-native/android/build/reports/androidTests
+            Modules/@babylonjs/react-native/android/build/outputs/androidTest-results
+            Apps/NativeTests/Build/android-logcat.log
   
