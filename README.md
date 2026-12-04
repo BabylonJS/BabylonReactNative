@@ -10,7 +10,7 @@ Babylon React Native brings the power and flexibility of [Babylon.js](https://gi
 ### Limitations
 
 1. Android and iOS are supported; support for Windows is experimental.
-1. The legacy React Native architecture is required. The New Architecture is not supported ([#595](https://github.com/BabylonJS/BabylonReactNative/issues/595)); React Native 0.82 and later cannot opt out and are incompatible. See the [architecture configuration](Modules/@babylonjs/react-native/README.md#react-native-architecture).
+1. Both the legacy and the New Architecture (Fabric/TurboModules) are supported on Android and Windows; the New Architecture on iOS has not been validated yet. See the [architecture configuration](Modules/@babylonjs/react-native/README.md#react-native-architecture).
 1. Touch input is supported on Android and iOS; Windows also supports mouse input. Keyboard and controller input are not yet supported.
 1. Single view only - multiple views are not yet supported (only a single view can be displayed).
 

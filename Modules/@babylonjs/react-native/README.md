@@ -42,9 +42,11 @@ For 2.0.6 through 2.0.8, the Windows Playground locks React Native 0.81.6 with *
 
 #### React Native architecture
 
-The **legacy architecture is required**. The New Architecture (including bridgeless mode) is not supported; support is tracked in [#595](https://github.com/BabylonJS/BabylonReactNative/issues/595). On iOS, set `ENV['RCT_NEW_ARCH_ENABLED'] = '0'` at the top of your `Podfile`, before loading React Native's pod scripts, then rerun `pod install`. On Android, set `newArchEnabled=false` in `android/gradle.properties` and rebuild.
+Both React Native architectures are supported; the consuming app selects one at build time.
 
-React Native 0.82 and later remove the legacy architecture and are not supported. With the New Architecture enabled on 0.81, `EngineView` may report "Could not initialize Babylon Native": the current initialization checks `global.nativeCallSyncHook`, which is absent in bridgeless mode, just as it is during unsupported remote JavaScript debugging.
+- **Android**: follows `newArchEnabled` in `android/gradle.properties`. With `true`, the module registers a TurboModule and a Fabric `EngineView` component (validated with Fabric/bridgeless); with `false`, it uses the legacy native module and view manager.
+- **Windows**: follows the React Native Windows project type. Win32/Composition apps (`RnwNewArch`) use the Fabric `EngineView` component; UWP apps use the legacy XAML view manager. Snapshots are not yet implemented on the new architecture.
+- **iOS**: follows `RCT_NEW_ARCH_ENABLED` in your `Podfile`. The new architecture on iOS has not been validated yet; to use the legacy architecture, set `ENV['RCT_NEW_ARCH_ENABLED'] = '0'` at the top of your `Podfile`, before loading React Native's pod scripts, then rerun `pod install`.
 
 #### Babylon Native versions and RTTI
 
