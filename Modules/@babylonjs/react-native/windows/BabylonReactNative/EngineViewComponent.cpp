@@ -100,7 +100,6 @@ namespace winrt::BabylonReactNative::implementation
 
         m_visual = compositor.CreateSpriteVisual();
         m_visual.Brush(brush);
-        m_visual.RelativeSizeAdjustment({ 1.0f, 1.0f });
 
         StartRendering();
         return m_visual;
