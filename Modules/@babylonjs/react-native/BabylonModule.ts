@@ -1,29 +1,29 @@
-import { NativeModules } from 'react-native';
+import NativeBabylonModule from './spec/NativeBabylonModule';
 
 declare const global: {
-    nativeCallSyncHook: any;
+    nativeCallSyncHook?: unknown;
+    RN$Bridgeless?: boolean;
 };
-const isRemoteDebuggingEnabled = !global.nativeCallSyncHook;
 
-// This legacy React Native module is created by Babylon React Native, and is only used to bootstrap the JSI object creation.
-// This will likely be removed when the BabylonNative global object is eventually converted to a TurboModule.
-const BabylonModule: {
-    initialize(): Promise<void>;
-    resetView(): Promise<void>;
-} = NativeModules.BabylonModule;
+// Bridgeless mode (New Architecture) does not expose nativeCallSyncHook, but JSI is always available there.
+const isRemoteDebuggingEnabled = !global.nativeCallSyncHook && global.RN$Bridgeless !== true;
 
 export async function ensureInitialized(): Promise<boolean> {
     if (isRemoteDebuggingEnabled) {
         // When remote debugging is enabled, JavaScript runs on the debugging host machine, not on the device where the app is running.
-        // JSI (which Babylon Native uses heavily) can not work in this mode. In the future, this debugging mode will be phased out as it is incompatible with TurboModules for the same reason.
+        // JSI (which Babylon Native uses heavily) can not work in this mode.
         return false;
     } else {
+        if (!NativeBabylonModule) {
+            throw new Error("The BabylonModule native module could not be found. Make sure @babylonjs/react-native is linked and the app has been rebuilt.");
+        }
+
         // This does the first stage of Babylon Native initialization, including creating the BabylonNative JSI object.
-        await BabylonModule.initialize();
+        await NativeBabylonModule.initialize();
         return true;
     }
 }
 
 export async function reset(): Promise<void> {
-    return BabylonModule.resetView();
+    return NativeBabylonModule?.resetView();
 }

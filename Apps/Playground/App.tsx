@@ -19,6 +19,7 @@ import {
   Text,
   ViewProps,
   Image,
+  Platform,
 } from "react-native";
 
 import {
@@ -42,6 +43,10 @@ import {
 } from "@babylonjs/core";
 import "@babylonjs/loaders";
 import Slider from "@react-native-community/slider";
+
+// The slider's Windows implementation is Paper-only and is not autolinked into the Fabric app (see react-native.config.js).
+const sliderAvailable =
+  Platform.OS !== "windows" || (global as any).nativeFabricUIManager == null;
 
 const EngineScreen: FunctionComponent<ViewProps> = (props: ViewProps) => {
   const defaultScale = 1;
@@ -219,21 +224,23 @@ const EngineScreen: FunctionComponent<ViewProps> = (props: ViewProps) => {
               displayFrameRate={true}
               antiAliasing={2}
             />
-            <Slider
-              style={{
-                position: "absolute",
-                minHeight: 50,
-                margin: 10,
-                left: 0,
-                right: 0,
-                bottom: 0,
-              }}
-              minimumValue={0.2}
-              maximumValue={2}
-              step={0.01}
-              value={defaultScale}
-              onValueChange={setScale}
-            />
+            {sliderAvailable && (
+              <Slider
+                style={{
+                  position: "absolute",
+                  minHeight: 50,
+                  margin: 10,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                }}
+                minimumValue={0.2}
+                maximumValue={2}
+                step={0.01}
+                value={defaultScale}
+                onValueChange={setScale}
+              />
+            )}
             <Text style={{ color: "yellow", position: "absolute", margin: 3 }}>
               {trackingStateToString(trackingState)}
             </Text>

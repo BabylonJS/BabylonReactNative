@@ -1,19 +1,20 @@
 package com.babylonreactnative;
 
+import androidx.annotation.Nullable;
+
 import com.facebook.react.bridge.Arguments;
 import com.facebook.react.bridge.WritableMap;
 import com.facebook.react.uimanager.events.Event;
-import com.facebook.react.uimanager.events.RCTEventEmitter;
 
 public class SnapshotDataReturnedEvent extends Event<SnapshotDataReturnedEvent> {
-    public static final String EVENT_NAME = "onSnapshotDataReturned";
+    public static final String EVENT_NAME = "topSnapshotDataReturned";
+    public static final String REGISTRATION_NAME = "onSnapshotDataReturned";
     public static final String DATA_NAME = "data";
-    private final WritableMap payload;
+    private final String imageData;
 
-    public SnapshotDataReturnedEvent(int viewId, String imageData) {
-        super(viewId);
-        this.payload = Arguments.createMap();
-        this.payload.putString(DATA_NAME, imageData);
+    public SnapshotDataReturnedEvent(int surfaceId, int viewId, String imageData) {
+        super(surfaceId, viewId);
+        this.imageData = imageData;
     }
 
     @Override
@@ -21,8 +22,11 @@ public class SnapshotDataReturnedEvent extends Event<SnapshotDataReturnedEvent> 
         return EVENT_NAME;
     }
 
+    @Nullable
     @Override
-    public void dispatch(RCTEventEmitter rctEventEmitter) {
-        rctEventEmitter.receiveEvent(getViewTag(), getEventName(), this.payload);
+    protected WritableMap getEventData() {
+        WritableMap payload = Arguments.createMap();
+        payload.putString(DATA_NAME, this.imageData);
+        return payload;
     }
 }
