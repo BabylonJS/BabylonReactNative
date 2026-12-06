@@ -3,7 +3,7 @@ const path = require('path');
 const log = require('fancy-log');
 const gulp = require('gulp');
 const shelljs = require('shelljs');
-const glob = require('glob');
+const { globSync } = require('glob');
 const chalk = require('chalk');
 
 const unzipper = require('unzipper');
@@ -236,7 +236,7 @@ const validateAssembled = async () => {
     'Assembled/windows/CMakeLists.txt'
   ];
 
-  const actual = glob.sync('Assembled/**/*', {ignore: [
+  const actual = globSync('Assembled/**/*', {ignore: [
     'Assembled/shared/BabylonNative/Repo/**',
     'Assembled/shared/BabylonNative/deps/**',
     'Assembled/windows/BabylonReactNative/Generated Files',
