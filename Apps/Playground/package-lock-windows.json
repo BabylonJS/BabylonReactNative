@@ -11,7 +11,7 @@
         "@babylonjs/core": "9.38.0",
         "@babylonjs/loaders": "9.38.0",
         "@babylonjs/react-native": "file:../../Modules/@babylonjs/react-native",
-        "@react-native-community/slider": "^5.2.2",
+        "@react-native-community/slider": "^4.5.7",
         "@react-native/new-app-screen": "^0.81.4",
         "base-64": "^1.0.0",
         "react": "19.1.4",
@@ -3080,9 +3080,9 @@
       }
     },
     "node_modules/@react-native-community/slider": {
-      "version": "5.2.2",
-      "resolved": "https://registry.npmjs.org/@react-native-community/slider/-/slider-5.2.2.tgz",
-      "integrity": "sha512-KdWURcFqHZ/nvQwt9S7P2PHBREl83GZeflWZU1VpR/qJ+lF/mdiOBZshJQztE2hBDgW5iBIrRb3RY9uAie5k/w==",
+      "version": "4.5.7",
+      "resolved": "https://registry.npmjs.org/@react-native-community/slider/-/slider-4.5.7.tgz",
+      "integrity": "sha512-WMDDZjNF2Bd8M8TrSqKf5xhM9ikdfCHtSPur64Ow3bB/OVrKufUQZ59NmYdNZNeGPvcHHTsafuYTY8zfZfbchQ==",
       "license": "MIT"
     },
     "node_modules/@react-native-windows/cli": {

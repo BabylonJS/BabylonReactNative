@@ -236,7 +236,7 @@ const validateAssembled = async () => {
     'Assembled/windows/CMakeLists.txt'
   ];
 
-  const actual = globSync('Assembled/**/*', {ignore: [
+  const actual = globSync('Assembled/**/*', {posix: true, ignore: [
     'Assembled/shared/BabylonNative/Repo/**',
     'Assembled/shared/BabylonNative/deps/**',
     'Assembled/windows/BabylonReactNative/Generated Files',
