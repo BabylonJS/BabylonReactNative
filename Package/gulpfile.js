@@ -399,6 +399,13 @@ const buildBabylonNativeSourceTree = async () => {
   await renameWithRetries(`${TARGET_DIR}/BabylonNative-${COMMIT_ID}`, `${TARGET_DIR}/Repo`);
   console.log('Rename complete!');
 
+  // The pinned Node-API-JSI CMake file uses lowercase paths for capitalized directories.
+  const jsiCMakePath = path.join(UNZIP_FOLDER, 'Dependencies/JsRuntimeHost/Core/Node-API-JSI/CMakeLists.txt');
+  const jsiCMake = fs.readFileSync(jsiCMakePath, 'utf8')
+    .replace(/"include(?=\/|")/g, '"Include')
+    .replace(/"source\//g, '"Source/');
+  fs.writeFileSync(jsiCMakePath, jsiCMake);
+
   console.log('Running CMake...');
   await runCMake(UNZIP_FOLDER);
 
