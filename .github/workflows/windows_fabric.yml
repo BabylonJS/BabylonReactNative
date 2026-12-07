@@ -1,0 +1,137 @@
+name: 'build windows fabric'
+
+# Builds the Playground for the React Native new architecture on Windows (Fabric, Win32 Composition),
+# then installs and launches it to check that Babylon Native renders frames.
+
+on:
+  workflow_call:
+
+jobs:
+  build-windows-fabric:
+    runs-on: windows-2022
+    steps:
+      - name: Support longpaths
+        run: git config --system core.longpaths true
+      - name: Checkout Repo
+        uses: actions/checkout@v4.2.2
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Setting up developer environment
+        run: |
+          cd Package
+          node setup_dev.js
+
+      - name: Generate Windows project (Fabric)
+        run: node generate-windows-test-app.mjs
+        working-directory: ./Apps/Playground
+
+      - name: Build and package Windows app
+        shell: pwsh
+        run: |
+          $solutionPath = (Resolve-Path Playground.sln).Path
+          $projectDir = (Resolve-Path ../node_modules/.generated/windows/Win32).Path
+          $buildProperties = @(
+            "/p:Platform=x64",
+            "/p:Configuration=Release",
+            "/p:UseExperimentalNuget=true",
+            "/p:SolutionPath=$solutionPath",
+            "/p:SolutionDir=$(Split-Path $solutionPath)\",
+            "/p:SolutionFileName=Playground.sln",
+            "/p:SolutionName=Playground",
+            "/p:ForceImportAfterCppTargets=$((Resolve-Path ReactNativeNuGet.targets).Path)",
+            "/p:WindowsAppSDKVerifyTransitiveDependencies=false",
+            "/p:AppxPackageSigningEnabled=false",
+            "/v:minimal"
+          )
+
+          MSBuild "$projectDir\ReactApp.vcxproj" /t:Restore @buildProperties
+          if ($LASTEXITCODE -ne 0) { throw "Restore failed." }
+
+          $hermesPackage = Get-ChildItem "$env:USERPROFILE\.nuget\packages\microsoft.javascript.hermes" -Directory | Select-Object -First 1
+          if (-not $hermesPackage) { throw "Hermes NuGet package was not restored." }
+
+          MSBuild "$projectDir\ReactApp.Package.wapproj" /m "/p:HermesPackage=$($hermesPackage.FullName)" @buildProperties
+          if ($LASTEXITCODE -ne 0) { throw "Build failed." }
+        working-directory: ./Apps/Playground/windows
+
+      - name: Install and run Windows app
+        shell: powershell
+        run: |
+          $ErrorActionPreference = "Stop"
+          $artifacts = New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\fabric-run"
+          $layout = (Resolve-Path ReactApp.Package\bin\x64\Release).Path
+
+          # Allow registering the unsigned package layout.
+          reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock /t REG_DWORD /f /v AllowDevelopmentWithoutDevLicense /d 1 | Out-Null
+
+          $dependencies = Get-ChildItem ReactApp.Package\AppPackages\*\Dependencies\x64 -File -Include *.appx,*.msix -Recurse |
+            Sort-Object Name -Unique
+          foreach ($dependency in $dependencies) {
+            Write-Host "Installing dependency $($dependency.Name)"
+            try { Add-AppxPackage -Path $dependency.FullName } catch { Write-Warning $_ }
+          }
+          Add-AppxPackage -Register "$layout\AppxManifest.xml"
+
+          # The test app loads its bundle relative to the working directory.
+          if (-not (Test-Path "$layout\ReactApp\Bundle")) {
+            Copy-Item -Recurse "$layout\Bundle" "$layout\ReactApp\Bundle"
+          }
+
+          [xml]$manifest = Get-Content "$layout\AppxManifest.xml"
+          $package = Get-AppxPackage -Name $manifest.Package.Identity.Name
+          Invoke-CommandInDesktopPackage -PackageFamilyName $package.PackageFamilyName -AppId App -Command cmd.exe -Args "/c cd /d `"$layout\ReactApp`" && start ReactApp.exe"
+
+          $app = $null
+          for ($i = 0; $i -lt 60 -and -not $app; $i++) {
+            Start-Sleep 1
+            $app = Get-Process ReactApp -ErrorAction SilentlyContinue | Select-Object -First 1
+          }
+          if (-not $app) { throw "ReactApp did not start." }
+          Write-Host "ReactApp started (pid $($app.Id))"
+
+          # Count Babylon Native frames with a breakpoint that logs and continues.
+          $cdb = "${env:ProgramFiles(x86)}\Windows Kits\10\Debuggers\x64\cdb.exe"
+          if (-not (Test-Path $cdb)) { throw "cdb.exe was not found at $cdb." }
+          $log = "$artifacts\cdb.log"
+          Set-Content "$artifacts\cdb.txt" @(
+            'bm /a BabylonReactNative!BabylonNative::RenderView ".echo RENDER_TICK; gc"',
+            'g'
+          )
+          $debugger = Start-Process $cdb -ArgumentList "-p $($app.Id) -logo `"$log`" -cf `"$artifacts\cdb.txt`"" -WindowStyle Hidden -PassThru
+
+          Start-Sleep 45
+
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          try {
+            $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bitmap = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+            [System.Drawing.Graphics]::FromImage($bitmap).CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+            $bitmap.Save("$artifacts\screenshot.png")
+          } catch { Write-Warning "Screenshot failed: $_" }
+
+          $alive = [bool](Get-Process -Id $app.Id -ErrorAction SilentlyContinue)
+          Stop-Process -Id $debugger.Id -Force -ErrorAction SilentlyContinue
+          Stop-Process -Id $app.Id -Force -ErrorAction SilentlyContinue
+          Start-Sleep 2
+
+          $ticks = (Select-String -Path $log -Pattern '^RENDER_TICK' -ErrorAction SilentlyContinue | Measure-Object).Count
+          Write-Host "Babylon Native rendered $ticks frames; app alive: $alive"
+          if (-not $alive) { throw "ReactApp exited during the run." }
+          if ($ticks -lt 10) {
+            Get-Content $log -ErrorAction SilentlyContinue | Select-Object -Last 50
+            throw "Babylon Native rendered too few frames ($ticks)."
+          }
+        working-directory: ./Apps/Playground/windows
+
+      - name: Upload run artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-fabric-run
+          path: ${{ runner.temp }}/fabric-run
+          if-no-files-found: ignore
