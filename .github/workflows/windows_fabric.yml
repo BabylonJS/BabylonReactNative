@@ -70,14 +70,20 @@ jobs:
           reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock /t REG_DWORD /f /v AllowDevelopmentWithoutDevLicense /d 1 | Out-Null
 
           # Framework packages the app manifest depends on: VCLibs from the Windows SDK extension SDKs,
-          # and the Windows App Runtime from the restored WindowsAppSDK NuGet package.
+          # and the Windows App Runtime (framework, Main, Singleton, DDLM) from the restored WindowsAppSDK NuGet package.
           $extensionSdks = "${env:ProgramFiles(x86)}\Microsoft SDKs\Windows Kits\10\ExtensionSDKs"
           $runtimePackage = Get-ChildItem "$env:USERPROFILE\.nuget\packages\microsoft.windowsappsdk.runtime" -Directory |
             Sort-Object { [version]($_.Name -replace '-.*$', '') } | Select-Object -Last 1
+          $runtimeMsix = "$($runtimePackage.FullName)\tools\MSIX\win10-x64"
           $dependencies = @(
             "$extensionSdks\Microsoft.VCLibs\14.0\Appx\Retail\x64\Microsoft.VCLibs.x64.14.00.appx",
             "$extensionSdks\Microsoft.VCLibs.Desktop\14.0\Appx\Retail\x64\Microsoft.VCLibs.x64.14.00.Desktop.appx"
-          ) + @(Get-ChildItem "$($runtimePackage.FullName)\tools\MSIX\win10-x64\Microsoft.WindowsAppRuntime.?.?.msix" | ForEach-Object FullName)
+          ) + @(
+            Get-ChildItem "$runtimeMsix\Microsoft.WindowsAppRuntime.?.?.msix"
+            Get-ChildItem "$runtimeMsix\Microsoft.WindowsAppRuntime.Main.*.msix"
+            Get-ChildItem "$runtimeMsix\Microsoft.WindowsAppRuntime.Singleton.*.msix"
+            Get-ChildItem "$runtimeMsix\Microsoft.WindowsAppRuntime.DDLM.*.msix"
+          ).FullName
           foreach ($dependency in $dependencies) {
             Write-Host "Installing dependency $dependency"
             try { Add-AppxPackage -Path $dependency } catch { Write-Warning $_ }
@@ -92,6 +98,8 @@ jobs:
           [xml]$manifest = Get-Content "$layout\AppxManifest.xml"
           $package = Get-AppxPackage -Name $manifest.Package.Identity.Name
           Write-Host "Registered $($package.PackageFullName)"
+          Get-AppxPackage -Name *WindowsAppRuntime* | ForEach-Object { Write-Host "Installed $($_.PackageFullName)" }
+          $package.Dependencies | ForEach-Object { Write-Host "Dependency $($_.PackageFullName)" }
 
           # Keep minidumps of crashes, and report crash events if the app fails.
           $dumpKey = "HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\ReactApp.exe"
