@@ -55,7 +55,9 @@ jobs:
           $hermesPackage = Get-ChildItem "$env:USERPROFILE\.nuget\packages\microsoft.javascript.hermes" -Directory | Select-Object -First 1
           if (-not $hermesPackage) { throw "Hermes NuGet package was not restored." }
 
-          MSBuild "$projectDir\ReactApp.Package.wapproj" /m "/p:HermesPackage=$($hermesPackage.FullName)" @buildProperties
+          $packageProject = @("$projectDir\ReactApp.Package\ReactApp.Package.wapproj", "$projectDir\ReactApp.Package.wapproj") |
+            Where-Object { Test-Path $_ } | Select-Object -First 1
+          MSBuild $packageProject /m "/p:HermesPackage=$($hermesPackage.FullName)" @buildProperties
           if ($LASTEXITCODE -ne 0) { throw "Build failed." }
         working-directory: ./Apps/Playground/windows
 

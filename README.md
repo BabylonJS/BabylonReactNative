@@ -177,7 +177,7 @@ Project generation enables autolinking and NuGet mode. The module's MSBuild proj
 For the default new-architecture consumer, build and deploy the generated MSIX packaging project, for example from `Apps\Playground\windows`:
 
 ```powershell
-MSBuild ..\node_modules\.generated\windows\Win32\ReactApp.Package.wapproj /p:Platform=x64 /p:Configuration=Release /p:UseExperimentalNuget=true /p:ForceImportAfterCppTargets=$PWD\ReactNativeNuGet.targets /p:WindowsAppSDKVerifyTransitiveDependencies=false /p:SolutionDir=$PWD\ /p:SolutionPath=$PWD\Playground.sln
+MSBuild ..\node_modules\.generated\windows\Win32\ReactApp.Package\ReactApp.Package.wapproj /p:Platform=x64 /p:Configuration=Release /p:UseExperimentalNuget=true /p:ForceImportAfterCppTargets=$PWD\ReactNativeNuGet.targets /p:WindowsAppSDKVerifyTransitiveDependencies=false /p:SolutionDir=$PWD\ /p:SolutionPath=$PWD\Playground.sln
 Add-AppxPackage -Register ReactApp.Package\bin\x64\Release\AppxManifest.xml
 ```
 
