@@ -2,7 +2,9 @@
 
 The source and package-validation iOS/Android CI jobs **run** these tests on a simulator/emulator, in Release builds. Test-only targets and dependencies are opt-in and are not shipped in the npm package.
 
-Android CI follows BabylonNative's test setup: Ubuntu 24.04 with KVM acceleration and an API 33 `google_apis` x86_64 emulator. The iOS host links CoreVideo for the native camera/XR archives and explicitly builds for the iOS Simulator SDK and destination, as in BabylonNative's mobile test build.
+Android CI follows BabylonNative's test setup: Ubuntu 24.04 with KVM acceleration and an API 33 `google_apis` x86_64 emulator. The pre-emulator Android build retries Maven Central HTTP 429 responses; instrumentation failures are not retried. The iOS host links CoreVideo for the native camera/XR archives and explicitly builds for the iOS Simulator SDK and destination, as in BabylonNative's mobile test build.
+
+The smoke-test Metro config replaces the browser-only HTML-in-Canvas polyfill, whose dynamic import Metro cannot bundle. The standalone host does not provide a DOM.
 
 Source-tree assembly corrects the pinned BabylonNative Node-API-JSI CMake paths to match its `Include` and `Source` directories on case-sensitive filesystems.
 
@@ -19,7 +21,7 @@ A 120-second native watchdog terminates the **process** on a deadlock, including
 
 ## Known gating failure
 
-The Android emulator run currently passes the RTTI and initialization checks and renders the first engine's scene, but stalls during the second rapid engine creation. A control run that awaits each previous reset completes all twenty cycles. The rapid-recreation regression is intentionally gating, not skipped or marked as an expected failure. The exact `SubmitCommands` stack from #773 has not been confirmed, and iOS execution has not yet been verified.
+The Android emulator and iOS simulator have passed the RTTI and initialization checks and rendered the first engine's scene, but stalled during the second rapid engine creation. An Android control run that awaited each previous reset completed all twenty cycles. The rapid-recreation regression is intentionally gating, not skipped or marked as an expected failure. The exact `SubmitCommands` stack from #773 has not been confirmed.
 
 ## Running
 

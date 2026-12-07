@@ -9,6 +9,7 @@ jest.mock("@react-native/metro-config", () => ({
 }));
 
 const config = require("../metro.config");
+const nativeTestsConfig = require("../metro.native-tests.config");
 const appRoot = path.resolve(__dirname, "..");
 const babylonRoot = path.dirname(
   require.resolve("@babylonjs/react-native/package.json")
@@ -94,5 +95,27 @@ describe("Playground Metro resolution", () => {
       expectedModuleName,
       "windows"
     );
+  });
+
+  it("substitutes only Babylon's browser polyfill in the native smoke bundle", () => {
+    const htmlDirectory = path.join(
+      path.dirname(require.resolve("@babylonjs/core/package.json")),
+      "Materials", "Textures", "HTML"
+    );
+    const moduleName = "./htmlInCanvasPolyfill.js";
+    const resolveRequest = jest.fn();
+    const context = { resolveRequest, originModulePath: path.join(htmlDirectory, "index.js") };
+    resolveRequest.mockReturnValueOnce({
+      type: "sourceFile",
+      filePath: path.join(htmlDirectory, moduleName),
+    });
+    expect(nativeTestsConfig.resolver.resolveRequest(context, moduleName, "ios")).toEqual({
+      type: "sourceFile",
+      filePath: path.resolve(appRoot, "../NativeTests/htmlInCanvasPolyfill.js"),
+    });
+
+    const otherModule = { type: "sourceFile", filePath: path.join(appRoot, moduleName) };
+    resolveRequest.mockReturnValueOnce(otherModule);
+    expect(nativeTestsConfig.resolver.resolveRequest(context, moduleName, "android")).toBe(otherModule);
   });
 });

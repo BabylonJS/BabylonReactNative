@@ -34,7 +34,7 @@ jobs:
       - name: Gulp (Android)
         run: |
           npm install
-          npx gulp buildAndroid
+          bash ../Apps/NativeTests/build-android-ci.sh
         working-directory: ./Package
 
       - name: Enable emulator acceleration
