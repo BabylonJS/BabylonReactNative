@@ -91,14 +91,39 @@ jobs:
 
           [xml]$manifest = Get-Content "$layout\AppxManifest.xml"
           $package = Get-AppxPackage -Name $manifest.Package.Identity.Name
+          Write-Host "Registered $($package.PackageFullName)"
+
+          # Keep minidumps of crashes, and report crash events if the app fails.
+          $dumpKey = "HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\ReactApp.exe"
+          New-Item $dumpKey -Force | Out-Null
+          Set-ItemProperty $dumpKey DumpFolder $artifacts.FullName
+          Set-ItemProperty $dumpKey DumpType 1 -Type DWord
+          $launchTime = Get-Date
+          function Write-Diagnostics {
+            Get-ChildItem x64\Release -Recurse -Include ReactApp.pdb, BabylonReactNative.pdb -ErrorAction SilentlyContinue |
+              Copy-Item -Destination $artifacts.FullName
+            Get-Process | Where-Object { $_.ProcessName -match 'ReactApp|cmd' } | Format-Table Id, ProcessName, StartTime | Out-String | Write-Host
+            foreach ($logName in 'Application', 'Microsoft-Windows-AppModel-Runtime/Admin', 'Microsoft-Windows-AppXDeploymentServer/Operational') {
+              Get-WinEvent -FilterHashtable @{ LogName = $logName; StartTime = $launchTime; Level = 1, 2, 3 } -ErrorAction SilentlyContinue |
+                Select-Object -First 10 | ForEach-Object { Write-Host "[$logName] $($_.TimeCreated) $($_.Id): $($_.Message)" }
+            }
+          }
+
           Invoke-CommandInDesktopPackage -PackageFamilyName $package.PackageFamilyName -AppId App -Command cmd.exe -Args "/c cd /d `"$layout\ReactApp`" && start ReactApp.exe"
 
           $app = $null
-          for ($i = 0; $i -lt 60 -and -not $app; $i++) {
-            Start-Sleep 1
+          for ($i = 0; $i -lt 240 -and -not $app; $i++) {
+            Start-Sleep -Milliseconds 250
             $app = Get-Process ReactApp -ErrorAction SilentlyContinue | Select-Object -First 1
           }
-          if (-not $app) { throw "ReactApp did not start." }
+          if (-not $app) {
+            Write-Diagnostics
+            Write-Host "Trying a direct activation for diagnostics"
+            Start-Process "shell:AppsFolder\$($package.PackageFamilyName)!App"
+            Start-Sleep 10
+            Write-Diagnostics
+            throw "ReactApp did not start."
+          }
           Write-Host "ReactApp started (pid $($app.Id))"
 
           # Count Babylon Native frames with a breakpoint that logs and continues.
@@ -128,7 +153,10 @@ jobs:
 
           $ticks = (Select-String -Path $log -Pattern '^RENDER_TICK' -ErrorAction SilentlyContinue | Measure-Object).Count
           Write-Host "Babylon Native rendered $ticks frames; app alive: $alive"
-          if (-not $alive) { throw "ReactApp exited during the run." }
+          if (-not $alive) {
+            Write-Diagnostics
+            throw "ReactApp exited during the run."
+          }
           if ($ticks -lt 10) {
             Get-Content $log -ErrorAction SilentlyContinue | Select-Object -Last 50
             throw "Babylon Native rendered too few frames ($ticks)."
