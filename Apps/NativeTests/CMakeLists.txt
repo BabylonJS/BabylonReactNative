@@ -26,7 +26,7 @@ else()
         "${BABYLON_REACT_NATIVE_SHARED_DIR}"
         "${CMAKE_CURRENT_LIST_DIR}"
         "${REACTNATIVE_DIR}/ReactCommon/jsc")
-    target_link_libraries(BabylonNativeSmokeTests PRIVATE BabylonNative NativeEngine "-framework JavaScriptCore" "-framework UIKit" "-framework MetalKit")
+    target_link_libraries(BabylonNativeSmokeTests PRIVATE BabylonNative NativeEngine "-framework JavaScriptCore" "-framework UIKit" "-framework MetalKit" "-framework CoreVideo")
     set_target_properties(BabylonNativeSmokeTests PROPERTIES
         MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_LIST_DIR}/ios/Info.plist"
         XCODE_ATTRIBUTE_PRODUCT_BUNDLE_IDENTIFIER "org.babylonjs.NativeSmokeTests"

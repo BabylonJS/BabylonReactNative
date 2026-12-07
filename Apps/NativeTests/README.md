@@ -2,6 +2,8 @@
 
 The source and package-validation iOS/Android CI jobs **run** these tests on a simulator/emulator, in Release builds. Test-only targets and dependencies are opt-in and are not shipped in the npm package.
 
+Android CI follows BabylonNative's test setup: Ubuntu 24.04 with KVM acceleration and an API 33 `google_apis` x86_64 emulator. The iOS host links CoreVideo for the native camera/XR archives and explicitly builds for the iOS Simulator SDK and destination, as in BabylonNative's mobile test build.
+
 The same C++ tests exercise:
 
 - `dynamic_cast` and `typeid` across a translation unit compiled into the actual `NativeEngine` archive, using that target's RTTI policy.

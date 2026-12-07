@@ -16,7 +16,7 @@ fi
 cmake -S "$module/ios" -B "$tests/Build/iOS" -G Xcode \
   -DPLATFORM="$platform" -DBABYLON_REACT_NATIVE_TESTS_DIR="$tests"
 cmake --build "$tests/Build/iOS" --config Release --target BabylonNativeSmokeTests -- \
-  -quiet CODE_SIGNING_ALLOWED=NO
+  -quiet -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
 
 device="$(xcrun simctl create BabylonNativeSmokeTests com.apple.CoreSimulator.SimDeviceType.iPhone-16)"
 console_pid=
