@@ -25,9 +25,9 @@
     "licenseFilename": "LICENSE",
     "readmeFilename": "README.md",
     "dependencies": {
-        "base-64": "^0.1.0",
+        "base-64": "^1.0.0",
         "cmake-runtime": "3.31.0",
-        "semver": "^7.3.2"
+        "semver": "^7.8.6"
     },
     "peerDependencies": {
         "@babylonjs/core": ">=9.0.0",
@@ -35,20 +35,24 @@
         "react-native": "*",
         "react-native-permissions": ">=3.0.0"
     },
+    "overrides": {
+        "flatted": "3.4.4",
+        "image-size": "2.0.3"
+    },
     "devDependencies": {
         "@babel/core": "^7.8.4",
         "@babel/runtime": "^7.8.4",
         "@babylonjs/core": ">=9.0.0",
         "@rnw-scripts/eslint-config": "0.1.6",
         "@rnw-scripts/ts-config": "0.1.0",
-        "@types/base-64": "^0.1.3",
-        "@types/jest": "^25.2.1",
+        "@types/base-64": "^1.0.2",
+        "@types/jest": "^29.5.14",
         "react-native": "^0.81.6",
         "@types/react": "^19.1.0",
-        "react-native-permissions": "^5.4.1",
-        "@types/react-test-renderer": "^16.9.2",
-        "@types/semver": "^7.3.4",
-        "eslint": "7.12.0",
+        "react-native-permissions": "^5.7.0",
+        "@types/react-test-renderer": "^19.1.0",
+        "@types/semver": "^7.8.0",
+        "eslint": "7.32.0",
         "just-scripts": "^2.6.2",
         "prettier": "1.19.1",
         "typescript": "^4.3.5"
