@@ -69,11 +69,18 @@ jobs:
           # Allow registering the unsigned package layout.
           reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock /t REG_DWORD /f /v AllowDevelopmentWithoutDevLicense /d 1 | Out-Null
 
-          $dependencies = Get-ChildItem ReactApp.Package\AppPackages\*\Dependencies\x64 -File -Include *.appx,*.msix -Recurse |
-            Sort-Object Name -Unique
+          # Framework packages the app manifest depends on: VCLibs from the Windows SDK extension SDKs,
+          # and the Windows App Runtime from the restored WindowsAppSDK NuGet package.
+          $extensionSdks = "${env:ProgramFiles(x86)}\Microsoft SDKs\Windows Kits\10\ExtensionSDKs"
+          $runtimePackage = Get-ChildItem "$env:USERPROFILE\.nuget\packages\microsoft.windowsappsdk.runtime" -Directory |
+            Sort-Object { [version]($_.Name -replace '-.*$', '') } | Select-Object -Last 1
+          $dependencies = @(
+            "$extensionSdks\Microsoft.VCLibs\14.0\Appx\Retail\x64\Microsoft.VCLibs.x64.14.00.appx",
+            "$extensionSdks\Microsoft.VCLibs.Desktop\14.0\Appx\Retail\x64\Microsoft.VCLibs.x64.14.00.Desktop.appx"
+          ) + @(Get-ChildItem "$($runtimePackage.FullName)\tools\MSIX\win10-x64\Microsoft.WindowsAppRuntime.?.?.msix" | ForEach-Object FullName)
           foreach ($dependency in $dependencies) {
-            Write-Host "Installing dependency $($dependency.Name)"
-            try { Add-AppxPackage -Path $dependency.FullName } catch { Write-Warning $_ }
+            Write-Host "Installing dependency $dependency"
+            try { Add-AppxPackage -Path $dependency } catch { Write-Warning $_ }
           }
           Add-AppxPackage -Register "$layout\AppxManifest.xml"
 
