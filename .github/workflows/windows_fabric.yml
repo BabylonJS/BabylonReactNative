@@ -49,14 +49,18 @@ jobs:
             "/v:minimal"
           )
 
+          $packageProject = @("$projectDir\ReactApp.Package\ReactApp.Package.wapproj", "$projectDir\ReactApp.Package.wapproj") |
+            Where-Object { Test-Path $_ } | Select-Object -First 1
+
           MSBuild "$projectDir\ReactApp.vcxproj" /t:Restore @buildProperties
           if ($LASTEXITCODE -ne 0) { throw "Restore failed." }
+          # The package project references the Windows App SDK, which adds the runtime dependency to the manifest.
+          MSBuild $packageProject /t:Restore @buildProperties
+          if ($LASTEXITCODE -ne 0) { throw "Package restore failed." }
 
           $hermesPackage = Get-ChildItem "$env:USERPROFILE\.nuget\packages\microsoft.javascript.hermes" -Directory | Select-Object -First 1
           if (-not $hermesPackage) { throw "Hermes NuGet package was not restored." }
 
-          $packageProject = @("$projectDir\ReactApp.Package\ReactApp.Package.wapproj", "$projectDir\ReactApp.Package.wapproj") |
-            Where-Object { Test-Path $_ } | Select-Object -First 1
           MSBuild $packageProject /m "/p:HermesPackage=$($hermesPackage.FullName)" @buildProperties
           if ($LASTEXITCODE -ne 0) { throw "Build failed." }
         working-directory: ./Apps/Playground/windows
