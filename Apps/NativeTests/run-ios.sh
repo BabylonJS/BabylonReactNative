@@ -3,6 +3,9 @@ set -euo pipefail
 
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 tests="$root/Apps/NativeTests"
+build_dir="${NATIVE_TEST_BUILD_DIR:-$tests/Build/iOS}"
+mkdir -p "$tests/Build"
+rm -f "$tests/Build/ios-result.txt"
 cd "$root/Apps/Playground"
 module="$(node -p "require('path').dirname(require.resolve('@babylonjs/react-native/package.json'))")"
 
@@ -10,10 +13,10 @@ platform=SIMULATOR64
 if [[ "$(uname -m)" == arm64 ]]; then
   platform=SIMULATORARM64
 fi
-cmake -S "$module/ios" -B "$tests/Build/iOS" -G Xcode \
-  -DPLATFORM="$platform" -DBABYLON_REACT_NATIVE_TESTS_DIR="$tests"
-cmake --build "$tests/Build/iOS" --config Release --target BabylonNativeSmokeTests -- \
-  -quiet -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
+cmake -S "$module/ios" -B "$build_dir" -G Xcode \
+  -DPLATFORM="$platform" -DBABYLON_REACT_NATIVE_TESTS_DIR="$tests" "$@"
+cmake --build "$build_dir" --config Release --target BabylonNativeSmokeTests -- \
+  -quiet -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO
 
 device="$(xcrun simctl create BabylonNativeSmokeTests com.apple.CoreSimulator.SimDeviceType.iPhone-16)"
 console_pid=
@@ -28,7 +31,7 @@ cleanup() {
 trap cleanup EXIT
 xcrun simctl boot "$device"
 xcrun simctl bootstatus "$device" -b
-app="$(find "$tests/Build/iOS" -name BabylonNativeSmokeTests.app -type d -print -quit)"
+app="$(find "$build_dir" -name BabylonNativeSmokeTests.app -type d -print -quit)"
 test -n "$app"
 xcrun simctl install "$device" "$app"
 data="$(xcrun simctl get_app_container "$device" org.babylonjs.NativeSmokeTests data)"

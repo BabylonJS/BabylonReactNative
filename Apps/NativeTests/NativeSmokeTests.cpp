@@ -64,6 +64,10 @@ namespace NativeTests
         {
             caught = true;
         }
+        catch (...)
+        {
+            caught = false;
+        }
         Require(caught, "Host did not catch the native archive's std::invalid_argument");
 
         const auto object = MakeNativeObject();

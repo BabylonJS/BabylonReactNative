@@ -399,7 +399,8 @@ const buildBabylonNativeSourceTree = async () => {
   await renameWithRetries(`${TARGET_DIR}/BabylonNative-${COMMIT_ID}`, `${TARGET_DIR}/Repo`);
   console.log('Rename complete!');
 
-  // The pinned Node-API-JSI CMake file uses lowercase paths for capitalized directories.
+  // Temporary workaround for https://github.com/BabylonJS/BabylonNative/issues/2163.
+  // Remove after that upstream CMake path casing is corrected.
   const jsiCMakePath = path.join(UNZIP_FOLDER, 'Dependencies/JsRuntimeHost/Core/Node-API-JSI/CMakeLists.txt');
   const jsiCMake = fs.readFileSync(jsiCMakePath, 'utf8')
     .replace(/"include(?=\/|")/g, '"Include')

@@ -95,5 +95,4 @@ describe("Playground Metro resolution", () => {
       "windows"
     );
   });
-
 });
