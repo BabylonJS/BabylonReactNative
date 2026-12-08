@@ -5,7 +5,16 @@ on:
 
 jobs:
   build-test-android:
+    name: build-test-android (${{ matrix.architecture }})
     runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - architecture: Paper
+            new_arch_enabled: 'false'
+          - architecture: Fabric
+            new_arch_enabled: 'true'
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v4.2.2
@@ -18,13 +27,10 @@ jobs:
 
       - name: Install build package
         run: |
-          npm install ../../artifact/babylonjs-react-native-0.0.1.tgz
-          npm install
+          npm ci
+          npm install --no-save --package-lock=false ../../artifact/babylonjs-react-native-0.0.1.tgz
         working-directory: ./Apps/Playground
 
-      - name: Gulp (Android)
-        run: |
-          npm install
-          npx gulp buildAndroid
-        working-directory: ./Package
-  
+      - name: Build packaged Playground
+        run: ./gradlew :app:assembleRelease -PnewArchEnabled=${{ matrix.new_arch_enabled }} --stacktrace
+        working-directory: ./Apps/Playground/android
