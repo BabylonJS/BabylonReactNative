@@ -26,6 +26,8 @@ jobs:
           path: ./artifact
 
       - name: Install build package
+        env:
+          BABYLON_NO_CMAKE_POSTINSTALL: '1'
         run: |
           npm ci
           npm install --no-save --package-lock=false ../../artifact/babylonjs-react-native-0.0.1.tgz
