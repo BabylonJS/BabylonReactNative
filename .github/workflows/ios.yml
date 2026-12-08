@@ -34,13 +34,16 @@ jobs:
         continue-on-error: true
         run: |
           NATIVE_TEST_BUILD_DIR="$GITHUB_WORKSPACE/Apps/NativeTests/Build/iOS-rtti-disabled" \
+            NATIVE_TEST_RESULT_DIR="$GITHUB_WORKSPACE/Apps/NativeTests/Build/iOS-rtti-disabled" \
             bash Apps/NativeTests/run-ios.sh -DBABYLON_NATIVE_ENABLE_RTTI=OFF
+        timeout-minutes: 45
 
       - name: Check RTTI-disabled test result
         if: always()
         run: |
+          test "${{ steps.rtti-disabled.outcome }}" = failure
           grep -Fx "FAIL: Host did not catch the native archive's std::invalid_argument" \
-            Apps/NativeTests/Build/ios-result.txt
+            Apps/NativeTests/Build/iOS-rtti-disabled/ios-result.txt
 
       - name: Upload native test diagnostics
         if: always()
@@ -50,3 +53,5 @@ jobs:
           path: |
             Apps/NativeTests/Build/*.log
             Apps/NativeTests/Build/ios-result.txt
+            Apps/NativeTests/Build/iOS-rtti-disabled/*.log
+            Apps/NativeTests/Build/iOS-rtti-disabled/ios-result.txt

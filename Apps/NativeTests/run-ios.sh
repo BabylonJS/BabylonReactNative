@@ -4,8 +4,9 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 tests="$root/Apps/NativeTests"
 build_dir="${NATIVE_TEST_BUILD_DIR:-$tests/Build/iOS}"
-mkdir -p "$tests/Build"
-rm -f "$tests/Build/ios-result.txt"
+result_dir="${NATIVE_TEST_RESULT_DIR:-$tests/Build}"
+mkdir -p "$result_dir"
+rm -f "$result_dir/ios-result.txt"
 cd "$root/Apps/Playground"
 module="$(node -p "require('path').dirname(require.resolve('@babylonjs/react-native/package.json'))")"
 
@@ -35,23 +36,23 @@ app="$(find "$build_dir" -name BabylonNativeSmokeTests.app -type d -print -quit)
 test -n "$app"
 xcrun simctl install "$device" "$app"
 data="$(xcrun simctl get_app_container "$device" org.babylonjs.NativeSmokeTests data)"
-xcrun simctl launch --console "$device" org.babylonjs.NativeSmokeTests > "$tests/Build/ios-console.log" 2>&1 &
+xcrun simctl launch --console "$device" org.babylonjs.NativeSmokeTests > "$result_dir/ios-console.log" 2>&1 &
 console_pid=$!
 
 for ((second=0; second<150; second++)); do
   if [[ -f "$data/Documents/native-smoke-tests.txt" ]]; then
-    cat "$tests/Build/ios-console.log"
-    cat "$data/Documents/native-smoke-tests.txt" | tee "$tests/Build/ios-result.txt"
-    grep -q '^PASS:' "$tests/Build/ios-result.txt"
+    cat "$result_dir/ios-console.log"
+    cat "$data/Documents/native-smoke-tests.txt" | tee "$result_dir/ios-result.txt"
+    grep -q '^PASS:' "$result_dir/ios-result.txt"
     exit $?
   fi
   if ! kill -0 "$console_pid" 2>/dev/null; then
-    cat "$tests/Build/ios-console.log"
+    cat "$result_dir/ios-console.log"
     echo "Native test host exited without a result." >&2
     exit 1
   fi
   sleep 1
 done
-cat "$tests/Build/ios-console.log"
+cat "$result_dir/ios-console.log"
 echo "Native test host timed out." >&2
 exit 1
