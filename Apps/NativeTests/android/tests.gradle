@@ -1,7 +1,6 @@
 project(':babylonjs_react-native') {
     plugins.withId('com.android.library') {
         def testsDir = rootProject.file('../../NativeTests').canonicalPath
-        def rnVersion = new groovy.json.JsonSlurper().parse(rootProject.file('../node_modules/react-native/package.json')).version
         android {
             testBuildType 'release'
             defaultConfig {
@@ -10,20 +9,15 @@ project(':babylonjs_react-native') {
             }
             sourceSets.androidTest {
                 java.srcDirs = ["${testsDir}/android/java"]
-                assets.srcDirs = ["${testsDir}/Build/assets"]
-                manifest.srcFile "${testsDir}/android/AndroidManifest.xml"
             }
         }
         dependencies {
-            implementation "com.facebook.react:hermes-android:${rnVersion}"
-            androidTestImplementation 'androidx.test:core:1.6.1'
             androidTestImplementation 'androidx.test:runner:1.6.2'
             androidTestImplementation 'androidx.test.ext:junit:1.2.1'
         }
         androidComponents.finalizeDsl { dsl ->
             // The standalone instrumentation APK must carry the runtime libraries that the published AAR excludes.
             dsl.packaging.jniLibs.pickFirsts.addAll(dsl.packaging.jniLibs.excludes)
-            dsl.packaging.jniLibs.pickFirsts.add('**/libhermes.so')
             dsl.packaging.jniLibs.excludes.clear()
         }
     }

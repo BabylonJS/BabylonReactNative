@@ -1,7 +1,0 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application>
-        <activity android:name="org.babylonjs.nativetests.SmokeTestActivity"
-                  android:exported="true"
-                  android:theme="@android:style/Theme.Material.Light.NoActionBar" />
-    </application>
-</manifest>

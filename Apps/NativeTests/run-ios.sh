@@ -4,9 +4,6 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 tests="$root/Apps/NativeTests"
 cd "$root/Apps/Playground"
-mkdir -p "$tests/Build/assets"
-npx react-native bundle --config metro.native-tests.config.js --entry-file NativeSmokeTests.js \
-  --platform ios --dev false --bundle-output "$tests/Build/assets/engine.js"
 module="$(node -p "require('path').dirname(require.resolve('@babylonjs/react-native/package.json'))")"
 
 platform=SIMULATOR64
@@ -53,5 +50,5 @@ for ((second=0; second<150; second++)); do
   sleep 1
 done
 cat "$tests/Build/ios-console.log"
-echo "Native test host timed out (possible #773 deadlock)." >&2
+echo "Native test host timed out." >&2
 exit 1
