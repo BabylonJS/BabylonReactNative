@@ -48,6 +48,7 @@ namespace winrt::BabylonReactNative::implementation
         winrt::Microsoft::UI::Composition::SpriteVisual m_visual{ nullptr };
 
         winrt::com_ptr<ID3D11Texture2D> m_renderTarget{};
+        winrt::com_ptr<ID3D11Texture2D> m_resolvedTexture{};
         winrt::com_ptr<ID3D11RenderTargetView> m_renderTargetView{};
 
         winrt::Microsoft::UI::Dispatching::DispatcherQueueTimer m_timer{ nullptr };
@@ -57,6 +58,9 @@ namespace winrt::BabylonReactNative::implementation
         uint32_t m_height{};
         uint32_t m_targetWidth{};
         uint32_t m_targetHeight{};
+        uint32_t m_sampleCount{ 1 };
+        uint32_t m_targetSampleCount{};
+        uint32_t m_targetRequestedSampleCount{};
         bool m_viewDirty{ true };
 
         std::set<uint32_t> m_pressedMouseButtons{};

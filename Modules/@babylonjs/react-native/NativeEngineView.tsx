@@ -1,12 +1,15 @@
 import type { HostComponent } from 'react-native';
-import EngineViewNativeComponent, { Commands, NativeProps } from './spec/EngineViewNativeComponent';
+import type { NativeCommands, NativeProps } from './spec/EngineViewNativeComponent';
 
 declare const global: any;
 
 export type NativeEngineViewProps = NativeProps;
 
-// Cache the host component globally so that registering it twice (e.g. when multiple copies of this package are bundled) does not fail.
-export const NativeEngineView: HostComponent<NativeEngineViewProps> =
-    global['EngineView'] || (global['EngineView'] = EngineViewNativeComponent);
+type EngineViewSpec = typeof import('./spec/EngineViewNativeComponent');
 
-export const NativeEngineViewCommands = Commands;
+const engineViewSpec: EngineViewSpec =
+    global['EngineViewSpec'] || (global['EngineViewSpec'] = require('./spec/EngineViewNativeComponent'));
+
+export const NativeEngineView: HostComponent<NativeEngineViewProps> = engineViewSpec.default;
+
+export const NativeEngineViewCommands: NativeCommands = engineViewSpec.Commands;

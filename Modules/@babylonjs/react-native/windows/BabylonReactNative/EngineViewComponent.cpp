@@ -119,9 +119,24 @@ namespace winrt::BabylonReactNative::implementation
             {
                 BabylonNative::UpdateAlphaPremultiplied(*newProps->isTransparent);
             }
-            if (newProps && newProps->antiAliasing && (!oldProps || oldProps->antiAliasing != newProps->antiAliasing))
+            if (newProps && (!oldProps || oldProps->antiAliasing != newProps->antiAliasing))
             {
-                BabylonNative::UpdateMSAA(static_cast<uint8_t>(*newProps->antiAliasing));
+                const auto requestedSampleCount = static_cast<uint32_t>(
+                    std::max(1, newProps->antiAliasing.value_or(1)));
+                uint32_t sampleCount = 1;
+                for (uint32_t candidate = 2; candidate <= 16 && candidate <= requestedSampleCount; candidate *= 2)
+                {
+                    sampleCount = candidate;
+                }
+                if (sampleCount != m_sampleCount)
+                {
+                    m_sampleCount = sampleCount;
+                    m_viewDirty = true;
+                }
+                if (newProps->antiAliasing || (oldProps && oldProps->antiAliasing))
+                {
+                    BabylonNative::UpdateMSAA(static_cast<uint8_t>(sampleCount));
+                }
             }
         }
         catch (const std::exception&)
@@ -215,12 +230,14 @@ namespace winrt::BabylonReactNative::implementation
 
     void EngineViewComponent::EnsureRenderTarget()
     {
-        if (m_renderTarget && m_targetWidth == m_width && m_targetHeight == m_height)
+        if (m_renderTarget && m_targetWidth == m_width && m_targetHeight == m_height &&
+            m_targetRequestedSampleCount == m_sampleCount)
         {
             return;
         }
 
         m_renderTargetView = nullptr;
+        m_resolvedTexture = nullptr;
         m_renderTarget = nullptr;
 
         D3D11_TEXTURE2D_DESC desc{};
@@ -229,19 +246,44 @@ namespace winrt::BabylonReactNative::implementation
         desc.MipLevels = 1;
         desc.ArraySize = 1;
         desc.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
-        desc.SampleDesc.Count = 1;
+        auto device = GetD3DDevice();
+        UINT sampleCount = 1;
+        for (UINT candidate = 16; candidate >= 2; candidate /= 2)
+        {
+            if (candidate > m_sampleCount)
+            {
+                continue;
+            }
+
+            UINT qualityLevels{};
+            if (SUCCEEDED(device->CheckMultisampleQualityLevels(desc.Format, candidate, &qualityLevels)) &&
+                qualityLevels > 0)
+            {
+                sampleCount = candidate;
+                break;
+            }
+        }
+        desc.SampleDesc.Count = sampleCount;
+        desc.SampleDesc.Quality = 0;
         desc.Usage = D3D11_USAGE_DEFAULT;
         desc.BindFlags = D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE;
 
-        auto device = GetD3DDevice();
         winrt::check_hresult(device->CreateTexture2D(&desc, nullptr, m_renderTarget.put()));
         winrt::check_hresult(device->CreateRenderTargetView(m_renderTarget.get(), nullptr, m_renderTargetView.put()));
+        if (sampleCount > 1)
+        {
+            desc.SampleDesc.Count = 1;
+            desc.BindFlags = 0;
+            winrt::check_hresult(device->CreateTexture2D(&desc, nullptr, m_resolvedTexture.put()));
+        }
 
         winrt::check_hresult(m_surface.as<UIComposition::ICompositionDrawingSurfaceInterop>()->Resize(
             { static_cast<LONG>(m_width), static_cast<LONG>(m_height) }));
 
         m_targetWidth = m_width;
         m_targetHeight = m_height;
+        m_targetSampleCount = sampleCount;
+        m_targetRequestedSampleCount = m_sampleCount;
     }
 
     bool EngineViewComponent::UpdateBabylonView()
@@ -284,7 +326,14 @@ namespace winrt::BabylonReactNative::implementation
 
         winrt::com_ptr<ID3D11DeviceContext> context{};
         GetD3DDevice()->GetImmediateContext(context.put());
-        context->CopySubresourceRegion(surfaceTexture.get(), 0, offset.x, offset.y, 0, m_renderTarget.get(), 0, nullptr);
+        if (m_targetSampleCount > 1)
+        {
+            context->ResolveSubresource(
+                m_resolvedTexture.get(), 0, m_renderTarget.get(), 0, DXGI_FORMAT_B8G8R8A8_UNORM);
+        }
+        auto source = m_targetSampleCount > 1 ? m_resolvedTexture.get() : m_renderTarget.get();
+        context->CopySubresourceRegion(
+            surfaceTexture.get(), 0, offset.x, offset.y, 0, source, 0, nullptr);
 
         surfaceInterop->EndDraw();
     }
