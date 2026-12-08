@@ -1,8 +1,6 @@
 #import <UIKit/UIKit.h>
 
 #include "NativeSmokeTests.h"
-#include <exception>
-
 @interface NativeSmokeTestsDelegate : UIResponder <UIApplicationDelegate>
 @property(nonatomic, strong) UIWindow* window;
 @end
@@ -16,14 +14,13 @@
 
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         NSString* result;
-        try
+        if (const char* failure = NativeTests::Run())
         {
-            NativeTests::Run();
-            result = @"PASS: cross-archive RTTI and libc++ exception matching\n";
+            result = [NSString stringWithFormat:@"FAIL: %s\n", failure];
         }
-        catch (const std::exception& error)
+        else
         {
-            result = [NSString stringWithFormat:@"FAIL: %s\n", error.what()];
+            result = @"PASS: cross-archive RTTI and libc++ exception matching\n";
         }
         NSLog(@"%@", result);
         auto documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;

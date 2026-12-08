@@ -2,5 +2,5 @@
 
 namespace NativeTests
 {
-    void Run();
+    const char* Run();
 }

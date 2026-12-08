@@ -31,4 +31,4 @@ bash Apps/NativeTests/run-android.sh
 
 The Android script defaults to `x86_64`; set `NATIVE_TEST_ABI=arm64-v8a` for an ARM device. On Windows, run the Gradle command from `run-android.sh` with `gradlew.bat` from `Apps/Playground/android`.
 
-The test host is compiled with RTTI enabled. The iOS source CI also builds `NativeEngine` with `BABYLON_NATIVE_ENABLE_RTTI=OFF` in a fresh build directory and verifies that the archive-thrown `std::invalid_argument` is not caught as its concrete type. A catch-all fallback reports the mismatch as a test failure.
+The test host is compiled with RTTI enabled. The iOS source CI also builds `NativeEngine` with `BABYLON_NATIVE_ENABLE_RTTI=OFF` in a fresh build directory and verifies that the archive-thrown `std::invalid_argument` is not caught as its concrete type. The harness returns a specific failure result for this mismatch.
