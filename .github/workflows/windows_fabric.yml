@@ -1,10 +1,13 @@
 name: 'build windows fabric'
 
 # Builds the Playground for the React Native new architecture on Windows (Fabric, Win32 Composition),
-# then installs and launches it to check that Babylon Native renders frames.
+# then installs and launches it to check that Babylon Native renders frames and the view shows varied pixels.
 
 on:
   workflow_call:
+
+permissions:
+  contents: read
 
 jobs:
   build-windows-fabric:
@@ -13,13 +16,13 @@ jobs:
       - name: Support longpaths
         run: git config --system core.longpaths true
       - name: Checkout Repo
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
       - name: Setup MSBuild
-        uses: microsoft/setup-msbuild@v2
+        uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce # v2.0.0
 
       - name: Setting up developer environment
         run: |
@@ -153,12 +156,39 @@ jobs:
           Start-Sleep 45
 
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-          try {
-            $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-            $bitmap = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
-            [System.Drawing.Graphics]::FromImage($bitmap).CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
-            $bitmap.Save("$artifacts\screenshot.png")
-          } catch { Write-Warning "Screenshot failed: $_" }
+          Add-Type -Namespace Win32 -Name User32 -MemberDefinition @"
+          [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+          public struct RECT { public int Left, Top, Right, Bottom; }
+          [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+          [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool GetWindowRect(System.IntPtr hWnd, out RECT rect);
+          [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool SetForegroundWindow(System.IntPtr hWnd);
+          "@
+          [Win32.User32]::SetProcessDPIAware() | Out-Null
+          $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bitmap = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+          $app.Refresh()
+          $window = $app.MainWindowHandle
+          if ($window -ne [IntPtr]::Zero) { [Win32.User32]::SetForegroundWindow($window) | Out-Null; Start-Sleep 1 }
+          [System.Drawing.Graphics]::FromImage($bitmap).CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+          $bitmap.Save("$artifacts\screenshot.png")
+
+          # A black or cleared EngineView has a handful of colors at most; a rendered scene has many.
+          # Sample the middle of the app window, where the Playground's EngineView is laid out.
+          $rect = New-Object Win32.User32+RECT
+          if ($window -eq [IntPtr]::Zero -or -not [Win32.User32]::GetWindowRect($window, [ref]$rect)) {
+            throw "Could not find the ReactApp window."
+          }
+          $left = [Math]::Max($rect.Left, 0); $top = [Math]::Max($rect.Top, 0)
+          $right = [Math]::Min($rect.Right, $bounds.Width); $bottom = [Math]::Min($rect.Bottom, $bounds.Height)
+          $colors = @{}
+          for ($sy = 1; $sy -lt 32; $sy++) {
+            for ($sx = 1; $sx -lt 32; $sx++) {
+              $x = [int]($left + ($right - $left) * (0.25 + 0.5 * $sx / 32))
+              $y = [int]($top + ($bottom - $top) * (0.25 + 0.5 * $sy / 32))
+              $colors[$bitmap.GetPixel($x, $y).ToArgb()] = $true
+            }
+          }
+          Write-Host "Window ($($rect.Left),$($rect.Top))-($($rect.Right),$($rect.Bottom)); $($colors.Count) distinct colors sampled."
 
           $alive = [bool](Get-Process -Id $app.Id -ErrorAction SilentlyContinue)
           Stop-Process -Id $debugger.Id -Force -ErrorAction SilentlyContinue
@@ -175,11 +205,14 @@ jobs:
             Get-Content $log -ErrorAction SilentlyContinue | Select-Object -Last 50
             throw "Babylon Native rendered too few frames ($ticks)."
           }
+          if ($colors.Count -lt 16) {
+            throw "The EngineView looks blank ($($colors.Count) distinct colors); see screenshot.png."
+          }
         working-directory: ./Apps/Playground/windows
 
       - name: Upload run artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: windows-fabric-run
           path: ${{ runner.temp }}/fabric-run

@@ -71,6 +71,10 @@ namespace winrt::BabylonReactNative::implementation
         m_pointerReleasedToken = view.PointerReleased([weakThis](auto const&, Input::PointerRoutedEventArgs const& args) {
             if (auto self = weakThis.get()) self->OnPointerReleased(args);
         });
+        // React Native Windows can cancel a captured gesture without delivering PointerReleased.
+        m_pointerCaptureLostToken = view.PointerCaptureLost([weakThis](auto const&, auto const&) {
+            if (auto self = weakThis.get()) self->ReleaseAllPointers();
+        });
         m_mountedToken = view.Mounted([weakThis](auto const&, auto const&) {
             if (auto self = weakThis.get()) self->StartRendering();
         });
@@ -112,7 +116,7 @@ namespace winrt::BabylonReactNative::implementation
     {
         BaseEngineView::UpdateProps(view, newProps, oldProps);
 
-        // These throw if BabylonNative has not been initialized yet, in which case the values are applied by the JS side later.
+        // These throw if BabylonNative is not initialized; the JS side applies the values after initialization.
         try
         {
             if (newProps && newProps->isTransparent && (!oldProps || oldProps->isTransparent != newProps->isTransparent))
@@ -162,7 +166,7 @@ namespace winrt::BabylonReactNative::implementation
 
     void EngineViewComponent::HandleTakeSnapshotCommand() noexcept
     {
-        // Snapshots are not supported yet on the new architecture. Always answer so the JS promise resolves.
+        // Snapshots are not supported on the new architecture. Always answer so the JS promise resolves.
         if (const auto& eventEmitter = EventEmitter())
         {
             eventEmitter->onSnapshotDataReturned({ "" });
@@ -301,7 +305,7 @@ namespace winrt::BabylonReactNative::implementation
         }
         catch (const std::runtime_error&)
         {
-            // BabylonNative is not initialized yet (the JS side has not called BabylonModule.initialize).
+            // BabylonNative is not initialized (the JS side has not called BabylonModule.initialize).
             return false;
         }
 
@@ -357,6 +361,7 @@ namespace winrt::BabylonReactNative::implementation
         {
             if (point.PointerDeviceType() == Input::PointerDeviceType::Mouse)
             {
+                m_mousePosition = { x, y };
                 if (properties.IsLeftButtonPressed())
                 {
                     m_pressedMouseButtons.insert(BabylonNative::LEFT_MOUSE_BUTTON_ID);
@@ -375,6 +380,7 @@ namespace winrt::BabylonReactNative::implementation
             }
             else
             {
+                m_touchPositions[pointerId] = { x, y };
                 BabylonNative::SetTouchButtonState(pointerId, true, x, y);
             }
         }
@@ -395,10 +401,15 @@ namespace winrt::BabylonReactNative::implementation
         {
             if (point.PointerDeviceType() == Input::PointerDeviceType::Mouse)
             {
+                m_mousePosition = { x, y };
                 BabylonNative::SetMousePosition(x, y);
             }
             else
             {
+                if (auto touch = m_touchPositions.find(point.PointerId()); touch != m_touchPositions.end())
+                {
+                    touch->second = { x, y };
+                }
                 BabylonNative::SetTouchPosition(point.PointerId(), x, y);
             }
         }
@@ -429,6 +440,7 @@ namespace winrt::BabylonReactNative::implementation
         {
             if (point.PointerDeviceType() == Input::PointerDeviceType::Mouse)
             {
+                m_mousePosition = { x, y };
                 const auto release = [&](uint32_t buttonId, bool isPressed) {
                     if (!isPressed && m_pressedMouseButtons.erase(buttonId) > 0)
                     {
@@ -441,6 +453,7 @@ namespace winrt::BabylonReactNative::implementation
             }
             else
             {
+                m_touchPositions.erase(pointerId);
                 BabylonNative::SetTouchButtonState(pointerId, false, x, y);
             }
         }
@@ -448,6 +461,28 @@ namespace winrt::BabylonReactNative::implementation
         {
         }
         args.Handled(true);
+    }
+
+    void EngineViewComponent::ReleaseAllPointers()
+    {
+        m_pressedPointers.clear();
+        const auto mouseButtons = std::exchange(m_pressedMouseButtons, {});
+        const auto touches = std::exchange(m_touchPositions, {});
+
+        try
+        {
+            for (const auto buttonId : mouseButtons)
+            {
+                BabylonNative::SetMouseButtonState(buttonId, false, m_mousePosition.first, m_mousePosition.second);
+            }
+            for (const auto& [pointerId, position] : touches)
+            {
+                BabylonNative::SetTouchButtonState(pointerId, false, position.first, position.second);
+            }
+        }
+        catch (const std::exception&)
+        {
+        }
     }
 
     void RegisterEngineViewComponent(const IReactPackageBuilder& packageBuilder) noexcept

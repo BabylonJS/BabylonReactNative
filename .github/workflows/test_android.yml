@@ -33,6 +33,12 @@ jobs:
           npm install --no-save --package-lock=false ../../artifact/babylonjs-react-native-0.0.1.tgz
         working-directory: ./Apps/Playground
 
+      # react-native-test-app disables Gradle's release bundling, so bundle with Metro to check that
+      # an app can bundle the packaged JavaScript, including the codegen specs.
+      - name: Bundle packaged Playground
+        run: npx react-native bundle --platform android --dev false --entry-file index.js --bundle-output "$RUNNER_TEMP/index.android.bundle" --assets-dest "$RUNNER_TEMP/bundle-assets"
+        working-directory: ./Apps/Playground
+
       - name: Build packaged Playground
         run: ./gradlew :app:assembleRelease -PnewArchEnabled=${{ matrix.new_arch_enabled }} --stacktrace
         working-directory: ./Apps/Playground/android

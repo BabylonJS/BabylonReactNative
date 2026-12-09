@@ -10,7 +10,7 @@ Babylon React Native brings the power and flexibility of [Babylon.js](https://gi
 ### Limitations
 
 1. Android and iOS are supported; support for Windows is experimental.
-1. Both the legacy and the New Architecture (Fabric/TurboModules) are supported on Android and Windows; the New Architecture on iOS has not been validated yet. See the [architecture configuration](Modules/@babylonjs/react-native/README.md#react-native-architecture).
+1. Both the legacy and the New Architecture (Fabric/TurboModules) are supported on Android and Windows; iOS supports only the legacy architecture. See the [architecture configuration](Modules/@babylonjs/react-native/README.md#react-native-architecture).
 1. Touch input is supported on Android and iOS; Windows also supports mouse input. Keyboard and controller input are not yet supported.
 1. Single view only - multiple views are not yet supported (only a single view can be displayed).
 
@@ -161,7 +161,7 @@ Adjust `JAVA_HOME` for your distribution and architecture.
 
 #### Universal Windows Platform (UWP)
 
-Windows support is experimental. The Playground uses Hermes and React Native Windows NuGet packages and, by default, generates a Win32 consumer using the **new architecture** (Fabric/Composition, bridgeless). Set `BABYLON_RN_WINDOWS_ARCH=paper` before generating the project (and before any autolinking) to get the legacy UWP consumer with the old architecture instead; the CI workflows use this legacy configuration. The Playground uses a single `package.json` for all platforms. From the repository root:
+Windows support is experimental. The Playground uses Hermes and React Native Windows NuGet packages and, by default, generates a Win32 consumer using the **new architecture** (Fabric/Composition, bridgeless). Set `BABYLON_RN_WINDOWS_ARCH=paper` before generating the project (and before any autolinking) to get the legacy UWP consumer with the old architecture instead. CI covers both: `build-windows` and `test-package-windows` use the legacy UWP consumer, and `build-windows-fabric` uses the new-architecture Win32 consumer. The Playground uses a single `package.json` for all platforms. From the repository root:
 
 ```powershell
 cd Package
@@ -170,7 +170,7 @@ cd ..\Apps\Playground
 node generate-windows-test-app.mjs
 ```
 
-These copies change tracked files locally; keep the Windows manifests and lockfiles in sync when intentionally updating dependencies. React Native Windows is pinned to **0.81.35** to match its published NuGet packages.
+React Native Windows is pinned to **0.81.35** to match its published NuGet packages.
 
 Project generation enables autolinking and NuGet mode. The module's MSBuild project now generates and builds its embedded Babylon Native sources with CMake and reuses the app's C++/WinRT projections; there is no `gulp buildUWP` task.
 

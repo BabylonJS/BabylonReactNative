@@ -4,7 +4,9 @@
 
 #include "codegen/react/components/BabylonReactNativeSpec/EngineView.g.h"
 
+#include <map>
 #include <set>
+#include <utility>
 
 namespace winrt::BabylonReactNative::implementation
 {
@@ -38,6 +40,7 @@ namespace winrt::BabylonReactNative::implementation
         void OnPointerPressed(const winrt::Microsoft::ReactNative::Composition::Input::PointerRoutedEventArgs& args);
         void OnPointerMoved(const winrt::Microsoft::ReactNative::Composition::Input::PointerRoutedEventArgs& args);
         void OnPointerReleased(const winrt::Microsoft::ReactNative::Composition::Input::PointerRoutedEventArgs& args);
+        void ReleaseAllPointers();
 
         winrt::weak_ref<winrt::Microsoft::ReactNative::Composition::ComponentView> m_view{};
         int32_t m_tag{};
@@ -65,10 +68,13 @@ namespace winrt::BabylonReactNative::implementation
 
         std::set<uint32_t> m_pressedMouseButtons{};
         std::set<uint32_t> m_pressedPointers{};
+        std::map<uint32_t, std::pair<int32_t, int32_t>> m_touchPositions{};
+        std::pair<int32_t, int32_t> m_mousePosition{};
 
         winrt::event_token m_pointerPressedToken{};
         winrt::event_token m_pointerMovedToken{};
         winrt::event_token m_pointerReleasedToken{};
+        winrt::event_token m_pointerCaptureLostToken{};
         winrt::event_token m_mountedToken{};
         winrt::event_token m_unmountedToken{};
         winrt::event_token m_destroyingToken{};

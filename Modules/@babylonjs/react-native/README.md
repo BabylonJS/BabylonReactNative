@@ -26,6 +26,8 @@ The package declares `@babylonjs/core` (>=9.0.0), `react`, `react-native`, and `
 
 The native camera and XR plugins can be [disabled at build time](#plugins-selection), but `react-native-permissions` is still a declared peer dependency and is imported by the JavaScript module.
 
+Metro cannot bundle `@babylonjs/core` 9.38's `Materials/Textures/HTML/htmlInCanvasPolyfill.js`, which calls `import()` with a non-literal specifier. If your app imports the `@babylonjs/core` barrel, redirect that file to a stub in your Metro `resolveRequest`, as the Playground does in [`metro.config.js`](https://github.com/BabylonJS/BabylonReactNative/blob/master/Apps/Playground/metro.config.js) with [`metro-shims/htmlInCanvasPolyfill.js`](https://github.com/BabylonJS/BabylonReactNative/blob/master/Apps/Playground/metro-shims/htmlInCanvasPolyfill.js). HTML-in-Canvas is a browser feature and isn't available in React Native.
+
 ### Supported Versions
 
 These are the resolved React Native versions in the committed Playground lockfiles at each release tag, not the lower bounds of manifest ranges. The permissive `react` and `react-native` peer dependency ranges do **not** guarantee that every newer React Native version is compatible.
@@ -45,8 +47,8 @@ For 2.0.6 through 2.0.8, the Windows Playground locks React Native 0.81.6 with *
 Both React Native architectures are supported; the consuming app selects one at build time.
 
 - **Android**: follows `newArchEnabled` in `android/gradle.properties`. With `true`, the module registers a TurboModule and a Fabric `EngineView` component (validated with Fabric/bridgeless); with `false`, it uses the legacy native module and view manager.
-- **Windows**: follows the React Native Windows project type. Win32/Composition apps (`RnwNewArch`) use the Fabric `EngineView` component; UWP apps use the legacy XAML view manager. Snapshots are not yet implemented on the new architecture.
-- **iOS**: follows `RCT_NEW_ARCH_ENABLED` in your `Podfile`. The new architecture on iOS has not been validated yet; to use the legacy architecture, set `ENV['RCT_NEW_ARCH_ENABLED'] = '0'` at the top of your `Podfile`, before loading React Native's pod scripts, then rerun `pod install`.
+- **Windows**: follows the React Native Windows project type. Win32/Composition apps (`RnwNewArch`) use the Fabric `EngineView` component; UWP apps use the legacy XAML view manager. Snapshots are not supported on the new architecture.
+- **iOS**: only the legacy architecture is supported. Set `ENV['RCT_NEW_ARCH_ENABLED'] = '0'` at the top of your `Podfile`, before loading React Native's pod scripts, then rerun `pod install`.
 
 #### Babylon Native versions and RTTI
 
