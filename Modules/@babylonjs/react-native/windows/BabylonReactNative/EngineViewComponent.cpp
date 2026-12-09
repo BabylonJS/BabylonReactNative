@@ -427,15 +427,6 @@ namespace winrt::BabylonReactNative::implementation
         const auto y = static_cast<int32_t>(position.Y * m_scale);
         const auto pointerId = point.PointerId();
 
-        m_pressedPointers.erase(pointerId);
-        if (m_pressedPointers.empty())
-        {
-            if (auto view = m_view.get())
-            {
-                view.ReleasePointerCapture(args.Pointer());
-            }
-        }
-
         try
         {
             if (point.PointerDeviceType() == Input::PointerDeviceType::Mouse)
@@ -459,6 +450,17 @@ namespace winrt::BabylonReactNative::implementation
         }
         catch (const std::exception&)
         {
+        }
+
+        // Release capture only after the input is handled: ReleasePointerCapture raises PointerCaptureLost
+        // synchronously, and ReleaseAllPointers must find nothing left to release.
+        m_pressedPointers.erase(pointerId);
+        if (m_pressedPointers.empty())
+        {
+            if (auto view = m_view.get())
+            {
+                view.ReleasePointerCapture(args.Pointer());
+            }
         }
         args.Handled(true);
     }
