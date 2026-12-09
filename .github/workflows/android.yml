@@ -57,4 +57,3 @@ jobs:
             Modules/@babylonjs/react-native/android/build/reports/androidTests
             Modules/@babylonjs/react-native/android/build/outputs/androidTest-results
             Apps/NativeTests/Build/android-logcat.log
-  

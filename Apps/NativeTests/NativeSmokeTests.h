@@ -1,6 +1,5 @@
 #pragma once
 
-namespace NativeTests
-{
-    const char* Run();
+namespace NativeTests {
+const char *Run();
 }

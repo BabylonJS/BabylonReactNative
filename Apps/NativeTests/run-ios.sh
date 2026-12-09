@@ -24,6 +24,7 @@ console_pid=
 cleanup() {
   xcrun simctl terminate "$device" org.babylonjs.NativeSmokeTests || true
   if [[ -n "$console_pid" ]]; then
+    kill "$console_pid" 2>/dev/null || true
     wait "$console_pid" || true
   fi
   xcrun simctl shutdown "$device" || true
