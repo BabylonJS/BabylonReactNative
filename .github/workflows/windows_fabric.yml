@@ -172,7 +172,8 @@ jobs:
           [System.Drawing.Graphics]::FromImage($bitmap).CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
           $bitmap.Save("$artifacts\screenshot.png")
 
-          # A black or cleared EngineView has a handful of colors at most; a rendered scene has many.
+          # A black or cleared EngineView is one or two colors; the Playground's flat-shaded cubes add several more
+          # and cover a sizeable part of the view.
           # Sample the middle of the app window, where the Playground's EngineView is laid out.
           $rect = New-Object Win32.User32+RECT
           if ($window -eq [IntPtr]::Zero -or -not [Win32.User32]::GetWindowRect($window, [ref]$rect)) {
@@ -185,10 +186,11 @@ jobs:
             for ($sx = 1; $sx -lt 32; $sx++) {
               $x = [int]($left + ($right - $left) * (0.25 + 0.5 * $sx / 32))
               $y = [int]($top + ($bottom - $top) * (0.25 + 0.5 * $sy / 32))
-              $colors[$bitmap.GetPixel($x, $y).ToArgb()] = $true
+              $colors[$bitmap.GetPixel($x, $y).ToArgb()] += 1
             }
           }
-          Write-Host "Window ($($rect.Left),$($rect.Top))-($($rect.Right),$($rect.Bottom)); $($colors.Count) distinct colors sampled."
+          $dominant = ($colors.Values | Measure-Object -Maximum).Maximum / (31 * 31)
+          Write-Host ("Window ($($rect.Left),$($rect.Top))-($($rect.Right),$($rect.Bottom)); $($colors.Count) distinct colors sampled; dominant color covers {0:P0}." -f $dominant)
 
           $alive = [bool](Get-Process -Id $app.Id -ErrorAction SilentlyContinue)
           Stop-Process -Id $debugger.Id -Force -ErrorAction SilentlyContinue
@@ -205,8 +207,8 @@ jobs:
             Get-Content $log -ErrorAction SilentlyContinue | Select-Object -Last 50
             throw "Babylon Native rendered too few frames ($ticks)."
           }
-          if ($colors.Count -lt 16) {
-            throw "The EngineView looks blank ($($colors.Count) distinct colors); see screenshot.png."
+          if ($colors.Count -lt 4 -or $dominant -gt 0.95) {
+            throw "The EngineView looks blank ($($colors.Count) distinct colors, dominant $dominant); see screenshot.png."
           }
         working-directory: ./Apps/Playground/windows
 
