@@ -11,6 +11,9 @@
     <RootNamespace>BabylonReactNative</RootNamespace>
     <DefaultLanguage>en-US</DefaultLanguage>
     <MinimumVisualStudioVersion>16.0</MinimumVisualStudioVersion>
+  </PropertyGroup>
+  <!-- Old architecture (Paper) builds a UWP library. The new architecture (Fabric) builds a Win32 library. -->
+  <PropertyGroup Label="Globals" Condition="'$(RnwNewArch)' != 'true'">
     <AppContainerApplication>true</AppContainerApplication>
     <ApplicationType>Windows Store</ApplicationType>
     <ApplicationTypeRevision>10.0</ApplicationTypeRevision>
@@ -81,6 +84,9 @@
     <PlatformToolset>v143</PlatformToolset>
     <PlatformToolset Condition="'$(BabylonReactNativeToolset)'!=''">$(BabylonReactNativeToolset)</PlatformToolset>
     <BabylonNativeBuildDir>$(BabylonNativeBuildRoot)_$(Configuration)_$(PlatformToolset)_$(BabylonNativeCMakeGeneratorId)\</BabylonNativeBuildDir>
+    <BabylonNativeBuildDir Condition="'$(RnwNewArch)' == 'true'">$(BabylonNativeBuildRoot)_Win32_$(Configuration)_$(PlatformToolset)_$(BabylonNativeCMakeGeneratorId)\</BabylonNativeBuildDir>
+    <BabylonNativeCMakeSystemArgs Condition="'$(RnwNewArch)' != 'true'">-DCMAKE_SYSTEM_NAME=WindowsStore -DCMAKE_SYSTEM_VERSION=$(WindowsTargetPlatformVersion)</BabylonNativeCMakeSystemArgs>
+    <BabylonNativeCMakeSystemArgs Condition="'$(RnwNewArch)' == 'true'">-DCMAKE_SYSTEM_VERSION=$(WindowsTargetPlatformVersion)</BabylonNativeCMakeSystemArgs>
     <CharacterSet>Unicode</CharacterSet>
     <GenerateManifest>false</GenerateManifest>
     <PreferredToolArchitecture>x64</PreferredToolArchitecture>
@@ -278,26 +284,45 @@
       <AdditionalOptions>%(AdditionalOptions)</AdditionalOptions>
     </Link>
   </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(RnwNewArch)' == 'true'">
+    <Link>
+      <AdditionalDependencies>d3d11.lib;dxgi.lib;user32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="BabylonModule.h" />
-    <ClInclude Include="EngineView.h" />
-    <ClInclude Include="EngineViewManager.h" />
     <ClInclude Include="pch.h" />
     <ClInclude Include="ReactPackageProvider.h" />
   </ItemGroup>
+  <ItemGroup Condition="'$(RnwNewArch)' != 'true'">
+    <ClInclude Include="EngineView.h" />
+    <ClInclude Include="EngineViewManager.h" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RnwNewArch)' == 'true'">
+    <ClInclude Include="EngineViewComponent.h" />
+    <ClInclude Include="codegen\NativeBabylonModuleSpec.g.h" />
+    <ClInclude Include="codegen\react\components\BabylonReactNativeSpec\EngineView.g.h" />
+  </ItemGroup>
   <ItemGroup>
     <ClCompile Include="BabylonModule.cpp" />
-    <ClCompile Include="EngineView.cpp" />
-    <ClCompile Include="EngineViewManager.cpp" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="$(GeneratedFilesDir)module.g.cpp" />
     <ClCompile Include="ReactPackageProvider.cpp" />
   </ItemGroup>
+  <ItemGroup Condition="'$(RnwNewArch)' != 'true'">
+    <ClCompile Include="EngineView.cpp" />
+    <ClCompile Include="EngineViewManager.cpp" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RnwNewArch)' == 'true'">
+    <ClCompile Include="EngineViewComponent.cpp" />
+  </ItemGroup>
   <ItemGroup>
-    <Midl Include="EngineView.idl" />
     <Midl Include="ReactPackageProvider.idl" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RnwNewArch)' != 'true'">
+    <Midl Include="EngineView.idl" />
   </ItemGroup>
   <ItemGroup>
     <None Include="BabylonReactNative.def" />
@@ -320,7 +345,7 @@
     </PropertyGroup>
     <Error Condition="!Exists('$(CppWinRTProjectionDir)\winrt\base.h')"
            Text="C++/WinRT projections were not generated at '$(CppWinRTProjectionDir)'. Babylon Native cannot be built with a different projection version." />
-    <Exec Command='cmake -G"$(BabylonNativeCMakeGenerator)" -B"$(BabylonNativeBuildDir)." -DCMAKE_SYSTEM_NAME=WindowsStore -DCMAKE_SYSTEM_VERSION=$(WindowsTargetPlatformVersion) -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY -A$(Platform) -T$(PlatformToolset) -DJSRUNTIMEHOST_CORE_APPRUNTIME=0 -DCPPWINRT_INCLUDE_PATH="$(CppWinRTProjectionDir)." -S"$(ProjectDir).."' />
+    <Exec Command='cmake -G"$(BabylonNativeCMakeGenerator)" -B"$(BabylonNativeBuildDir)." $(BabylonNativeCMakeSystemArgs) -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY -A$(Platform) -T$(PlatformToolset) -DJSRUNTIMEHOST_CORE_APPRUNTIME=0 -DCPPWINRT_INCLUDE_PATH="$(CppWinRTProjectionDir)." -S"$(ProjectDir).."' />
     <Exec Command='cmake --build "$(BabylonNativeBuildDir)." --config "$(Configuration)" --target BabylonNative --parallel' />
   </Target>
   <Target Name="EnsureReactNativeWindowsTargets" BeforeTargets="PrepareForBuild">

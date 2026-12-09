@@ -52,6 +52,11 @@ const clean = async () => {
 const buildTypeScript = async () => {
   exec('node node_modules/typescript/bin/tsc --noEmit false --outDir ../../../Package/Assembled', '../Modules/@babylonjs/react-native');
 
+  // Codegen specs must ship as typed TypeScript sources: React Native codegen (native builds) and the
+  // Babel static view config plugin (Metro) both parse their type annotations. Drop the compiled output.
+  shelljs.rm('-f', 'Assembled/spec/*.js', 'Assembled/spec/*.js.map', 'Assembled/spec/*.d.ts');
+  shelljs.cp('../Modules/@babylonjs/react-native/spec/*.ts', 'Assembled/spec/');
+
   // Update the 'main' property in package.json to be 'index.js' instead of 'index.ts'
   const packageJson = JSON.parse(fs.readFileSync('Assembled/package.json'));
 
@@ -233,7 +238,32 @@ const validateAssembled = async () => {
     'Assembled/windows/BabylonReactNative/ReactPackageProvider.h',
     'Assembled/windows/BabylonReactNative/ReactPackageProvider.idl',
     'Assembled/windows/BabylonReactNative/resource.h',
-    'Assembled/windows/CMakeLists.txt'
+    'Assembled/windows/CMakeLists.txt',
+
+    'Assembled/spec',
+    'Assembled/spec/EngineViewNativeComponent.ts',
+    'Assembled/spec/NativeBabylonModule.ts',
+    'Assembled/android/src/newarch',
+    'Assembled/android/src/newarch/java',
+    'Assembled/android/src/newarch/java/com',
+    'Assembled/android/src/newarch/java/com/babylonreactnative',
+    'Assembled/android/src/newarch/java/com/babylonreactnative/EngineViewManagerSpec.java',
+    'Assembled/android/src/newarch/java/com/babylonreactnative/ReactContextHelper.java',
+    'Assembled/android/src/oldarch',
+    'Assembled/android/src/oldarch/java',
+    'Assembled/android/src/oldarch/java/com',
+    'Assembled/android/src/oldarch/java/com/babylonreactnative',
+    'Assembled/android/src/oldarch/java/com/babylonreactnative/EngineViewManagerSpec.java',
+    'Assembled/android/src/oldarch/java/com/babylonreactnative/NativeBabylonModuleSpec.java',
+    'Assembled/android/src/oldarch/java/com/babylonreactnative/ReactContextHelper.java',
+    'Assembled/windows/BabylonReactNative/codegen',
+    'Assembled/windows/BabylonReactNative/codegen/NativeBabylonModuleSpec.g.h',
+    'Assembled/windows/BabylonReactNative/codegen/react',
+    'Assembled/windows/BabylonReactNative/codegen/react/components',
+    'Assembled/windows/BabylonReactNative/codegen/react/components/BabylonReactNativeSpec',
+    'Assembled/windows/BabylonReactNative/codegen/react/components/BabylonReactNativeSpec/EngineView.g.h',
+    'Assembled/windows/BabylonReactNative/EngineViewComponent.cpp',
+    'Assembled/windows/BabylonReactNative/EngineViewComponent.h',
   ];
 
   const actual = globSync('Assembled/**/*', {posix: true, ignore: [
