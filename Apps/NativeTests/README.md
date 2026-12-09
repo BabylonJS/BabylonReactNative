@@ -11,7 +11,7 @@ The same C++ tests exercise:
 - `dynamic_cast` and `typeid` across a translation unit compiled into the actual `NativeEngine` archive, using that target's RTTI policy.
 - Host catches of an archive-thrown `std::invalid_argument`, libc++-thrown `std::invalid_argument` and `std::out_of_range`, and a libc++ exception caught through `std::exception`.
 
-Android reports failures through JUnit instrumentation; iOS requires a fresh explicit PASS result from the installed test app.
+Android reports failures through JUnit instrumentation. The iOS runner waits up to 600 seconds from launch for a fresh result and requires an explicit PASS from the installed test app.
 
 ## Running
 
@@ -31,4 +31,4 @@ bash Apps/NativeTests/run-android.sh
 
 The Android script defaults to `x86_64`; set `NATIVE_TEST_ABI=arm64-v8a` for an ARM device. On Windows, run the Gradle command from `run-android.sh` with `gradlew.bat` from `Apps/Playground/android`.
 
-The test host is compiled with RTTI enabled. The iOS source CI also builds `NativeEngine` with `BABYLON_NATIVE_ENABLE_RTTI=OFF` in a fresh build directory and verifies that the archive-thrown `std::invalid_argument` is not caught as its concrete type. The harness returns a specific failure result for this mismatch.
+The test host is compiled with RTTI enabled. The iOS source CI also builds `NativeEngine` with `BABYLON_NATIVE_ENABLE_RTTI=OFF` in a fresh build directory and requires an explicit exception-matching failure from the host. A simulator timeout or a missing result does not satisfy this check.

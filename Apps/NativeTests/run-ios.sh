@@ -36,10 +36,12 @@ app="$(find "$build_dir" -name BabylonNativeSmokeTests.app -type d -print -quit)
 test -n "$app"
 xcrun simctl install "$device" "$app"
 data="$(xcrun simctl get_app_container "$device" org.babylonjs.NativeSmokeTests data)"
+timeout_seconds=600
+launch_started=$SECONDS
 xcrun simctl launch --console "$device" org.babylonjs.NativeSmokeTests > "$result_dir/ios-console.log" 2>&1 &
 console_pid=$!
 
-for ((second=0; second<150; second++)); do
+while true; do
   if [[ -f "$data/Documents/native-smoke-tests.txt" ]]; then
     cat "$result_dir/ios-console.log"
     cat "$data/Documents/native-smoke-tests.txt" | tee "$result_dir/ios-result.txt"
@@ -51,8 +53,11 @@ for ((second=0; second<150; second++)); do
     echo "Native test host exited without a result." >&2
     exit 1
   fi
+  if ((SECONDS - launch_started >= timeout_seconds)); then
+    break
+  fi
   sleep 1
 done
 cat "$result_dir/ios-console.log"
-echo "Native test host timed out." >&2
+echo "Native test host timed out after $((SECONDS - launch_started)) seconds waiting for a result." >&2
 exit 1

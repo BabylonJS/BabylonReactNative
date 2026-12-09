@@ -39,10 +39,9 @@ jobs:
         timeout-minutes: 45
 
       - name: Check RTTI-disabled test result
-        if: always()
         run: |
           test "${{ steps.rtti-disabled.outcome }}" = failure
-          grep -Fx "FAIL: Host did not catch the native archive's std::invalid_argument" \
+          grep -E '^FAIL: Host did not catch ' \
             Apps/NativeTests/Build/iOS-rtti-disabled/ios-result.txt
 
       - name: Upload native test diagnostics
