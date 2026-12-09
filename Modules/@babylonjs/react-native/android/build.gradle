@@ -190,7 +190,9 @@ android {
 
         externalNativeBuild {
             cmake {
-                cppFlags "-fexceptions", "-frtti", "-std=c++1y", "-DONANDROID"
+                // BX_CONFIG_MEMORY_TRACKING defaults to on in Debug; its frame pointer based call stack capture
+                // crashes when walking into ART/JNI frames, so it is disabled on Android.
+                cppFlags "-fexceptions", "-frtti", "-std=c++1y", "-DONANDROID", "-DBX_CONFIG_MEMORY_TRACKING=0"
                 abiFilters (*reactNativeArchitectures())
                 // NOTE: -DARCORE_LIBPATH below points at the AAR matching the
                 // declared `arcoreVersion` (see top of this file). The actual
@@ -226,9 +228,14 @@ android {
             srcDirs += ['../libs/android']
         }
         java {
-            if (!isNewArchitectureEnabled()) {
+            if (isNewArchitectureEnabled()) {
+                // Generated codegen specs (NativeBabylonModuleSpec, EngineViewManagerInterface/Delegate) are added by the React Native Gradle plugin.
                 srcDirs += [
-                    "src/paper/java",
+                    "src/newarch/java",
+                ]
+            } else {
+                srcDirs += [
+                    "src/oldarch/java",
                 ]
             }
 

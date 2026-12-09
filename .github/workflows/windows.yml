@@ -31,13 +31,13 @@ jobs:
 
       - name: Setting up developer environment
         run: |
-          Copy-Item -Path "Apps/Playground/package-windows.json" -Destination "Apps/Playground/package.json" -Force
-          Copy-Item -Path "Apps/Playground/package-lock-windows.json" -Destination "Apps/Playground/package-lock.json" -Force
           cd Package
           node setup_dev.js
 
       - name: NPM Generate Windows Project
         run: node generate-windows-test-app.mjs
+        env:
+          BABYLON_RN_WINDOWS_ARCH: paper
         working-directory: ./Apps/Playground
 
       - name: Build Windows consumer

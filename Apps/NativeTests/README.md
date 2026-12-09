@@ -2,7 +2,7 @@
 
 The source and package-validation iOS/Android CI jobs **run** these tests on a simulator/emulator, in Release builds. Test-only targets and dependencies are opt-in and are not shipped in the npm package.
 
-Android CI follows BabylonNative's test setup: Ubuntu 24.04 with KVM acceleration and an API 33 `google_apis` x86_64 emulator. The pre-emulator Android build retries Maven Central HTTP 429 responses; instrumentation failures are not retried. The iOS host builds with the iOS Simulator SDK.
+Android CI follows BabylonNative's test setup: Ubuntu 24.04 with KVM acceleration and an API 33 `google_apis` x86_64 emulator. Android package validation runs on both Paper and Fabric. The pre-emulator Android build retries Maven Central HTTP 429 responses; instrumentation failures are not retried. The iOS host builds with the iOS Simulator SDK.
 
 Source-tree assembly corrects the pinned BabylonNative Node-API-JSI CMake paths to match its `Include` and `Source` directories on case-sensitive filesystems.
 

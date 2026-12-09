@@ -10,7 +10,7 @@ Babylon React Native brings the power and flexibility of [Babylon.js](https://gi
 ### Limitations
 
 1. Android and iOS are supported; support for Windows is experimental.
-1. The legacy React Native architecture is required. The New Architecture is not supported ([#595](https://github.com/BabylonJS/BabylonReactNative/issues/595)); React Native 0.82 and later cannot opt out and are incompatible. See the [architecture configuration](Modules/@babylonjs/react-native/README.md#react-native-architecture).
+1. Both the legacy and the New Architecture (Fabric/TurboModules) are supported on Android and Windows; iOS supports only the legacy architecture. See the [architecture configuration](Modules/@babylonjs/react-native/README.md#react-native-architecture).
 1. Touch input is supported on Android and iOS; Windows also supports mouse input. Keyboard and controller input are not yet supported.
 1. Single view only - multiple views are not yet supported (only a single view can be displayed).
 
@@ -161,22 +161,29 @@ Adjust `JAVA_HOME` for your distribution and architecture.
 
 #### Universal Windows Platform (UWP)
 
-Windows support is experimental and currently uses a UWP consumer with the legacy renderer, Hermes, and React Native Windows NuGet packages. From the repository root, prepare the Windows-specific Playground manifests **before** running developer setup:
+Windows support is experimental. The Playground uses Hermes and React Native Windows NuGet packages and, by default, generates a Win32 consumer using the **new architecture** (Fabric/Composition, bridgeless). Set `BABYLON_RN_WINDOWS_ARCH=paper` before generating the project (and before any autolinking) to get the legacy UWP consumer with the old architecture instead. CI covers both: `build-windows` and `test-package-windows` use the legacy UWP consumer, and `build-windows-fabric` uses the new-architecture Win32 consumer. The Playground uses a single `package.json` for all platforms. From the repository root:
 
 ```powershell
-Copy-Item Apps\Playground\package-windows.json Apps\Playground\package.json -Force
-Copy-Item Apps\Playground\package-lock-windows.json Apps\Playground\package-lock.json -Force
 cd Package
 node setup_dev.js
 cd ..\Apps\Playground
 node generate-windows-test-app.mjs
 ```
 
-These copies change tracked files locally; keep the Windows manifests and lockfiles in sync when intentionally updating dependencies. React Native Windows is pinned to **0.81.35** to match its published NuGet packages.
+React Native Windows is pinned to **0.81.35** to match its published NuGet packages.
 
 Project generation enables autolinking and NuGet mode. The module's MSBuild project now generates and builds its embedded Babylon Native sources with CMake and reuses the app's C++/WinRT projections; there is no `gulp buildUWP` task.
 
-Use the [Windows source-build workflow](.github/workflows/windows.yml) as the reference for the current x64 Release build, including `UseExperimentalNuget=true`, `ReactNativeNuGet.targets`, and the generated test-app C++20 settings. The [packaged-consumer workflow](.github/workflows/test_windows.yml) checks the same integration using the npm tarball.
+For the default new-architecture consumer, build and deploy the generated MSIX packaging project, for example from `Apps\Playground\windows`:
+
+```powershell
+MSBuild ..\node_modules\.generated\windows\Win32\ReactApp.Package\ReactApp.Package.wapproj /restore /p:Platform=x64 /p:Configuration=Release /p:UseExperimentalNuget=true /p:ForceImportAfterCppTargets=$PWD\ReactNativeNuGet.targets /p:WindowsAppSDKVerifyTransitiveDependencies=false /p:SolutionDir=$PWD\ /p:SolutionPath=$PWD\Playground.sln
+Add-AppxPackage -Register ReactApp.Package\bin\x64\Release\AppxManifest.xml
+```
+
+The new-architecture `EngineView` is a Fabric component that renders into a Composition drawing surface. Known new-architecture limitations on Windows: `@react-native-community/slider` is not linked (its Windows implementation is UWP-only), snapshots are not implemented, and `react-native-permissions` is not registered as a TurboModule (camera permission requests are only performed on Android and iOS).
+
+Use the [Windows source-build workflow](.github/workflows/windows.yml) as the reference for the current legacy x64 Release build, including `UseExperimentalNuget=true`, `ReactNativeNuGet.targets`, and the generated test-app C++20 settings. The [packaged-consumer workflow](.github/workflows/test_windows.yml) checks the same integration using the npm tarball.
 
 ### **Testing in the Playground App** ###
 
@@ -231,7 +238,7 @@ cd Assembled
 npm pack
 ```
 
-Package content and the resulting `.tgz` are in `Package\Assembled`. The module's source `package.json` uses a development placeholder version; the [publish workflow](.github/workflows/publish.yml) sets the package version from the release tag before publishing.
+Package content and the resulting `.tgz` are in `Package\Assembled`. The module's source `package.json` uses a development placeholder version. Official stable npm releases are built from `master`; `preview` releases can also use an unmerged branch in this repository pinned to a full commit. Both are versioned and published through Microsoft's ESRP release pipeline; this repository's workflows never publish to npm.
 
 The npm README is copied from `Modules\@babylonjs\react-native\README.md` by `copyCommonFiles` in `Package\gulpfile.js`. Update that file for package usage changes; npm receives the updated README when a new package version is published.
 

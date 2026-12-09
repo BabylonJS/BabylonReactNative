@@ -1,0 +1,221 @@
+name: 'build windows fabric'
+
+# Builds the Playground for the React Native new architecture on Windows (Fabric, Win32 Composition),
+# then installs and launches it to check that Babylon Native renders frames and the view shows varied pixels.
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows-fabric:
+    runs-on: windows-2022
+    steps:
+      - name: Support longpaths
+        run: git config --system core.longpaths true
+      - name: Checkout Repo
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce # v2.0.0
+
+      - name: Setting up developer environment
+        run: |
+          cd Package
+          node setup_dev.js
+
+      - name: Generate Windows project (Fabric)
+        run: node generate-windows-test-app.mjs
+        working-directory: ./Apps/Playground
+
+      - name: Build and package Windows app
+        shell: pwsh
+        run: |
+          $solutionPath = (Resolve-Path Playground.sln).Path
+          $projectDir = (Resolve-Path ../node_modules/.generated/windows/Win32).Path
+          $buildProperties = @(
+            "/p:Platform=x64",
+            "/p:Configuration=Release",
+            "/p:UseExperimentalNuget=true",
+            "/p:SolutionPath=$solutionPath",
+            "/p:SolutionDir=$(Split-Path $solutionPath)\",
+            "/p:SolutionFileName=Playground.sln",
+            "/p:SolutionName=Playground",
+            "/p:ForceImportAfterCppTargets=$((Resolve-Path ReactNativeNuGet.targets).Path)",
+            "/p:WindowsAppSDKVerifyTransitiveDependencies=false",
+            "/p:AppxPackageSigningEnabled=false",
+            "/v:minimal"
+          )
+
+          $packageProject = @("$projectDir\ReactApp.Package\ReactApp.Package.wapproj", "$projectDir\ReactApp.Package.wapproj") |
+            Where-Object { Test-Path $_ } | Select-Object -First 1
+
+          MSBuild "$projectDir\ReactApp.vcxproj" /t:Restore @buildProperties
+          if ($LASTEXITCODE -ne 0) { throw "Restore failed." }
+          # The package project references the Windows App SDK, which adds the runtime dependency to the manifest.
+          MSBuild $packageProject /t:Restore @buildProperties
+          if ($LASTEXITCODE -ne 0) { throw "Package restore failed." }
+
+          $hermesPackage = Get-ChildItem "$env:USERPROFILE\.nuget\packages\microsoft.javascript.hermes" -Directory | Select-Object -First 1
+          if (-not $hermesPackage) { throw "Hermes NuGet package was not restored." }
+
+          MSBuild $packageProject /m "/p:HermesPackage=$($hermesPackage.FullName)" @buildProperties
+          if ($LASTEXITCODE -ne 0) { throw "Build failed." }
+        working-directory: ./Apps/Playground/windows
+
+      - name: Install and run Windows app
+        shell: powershell
+        run: |
+          $ErrorActionPreference = "Stop"
+          $artifacts = New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\fabric-run"
+          $layout = (Resolve-Path ReactApp.Package\bin\x64\Release).Path
+
+          # Allow registering the unsigned package layout.
+          reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock /t REG_DWORD /f /v AllowDevelopmentWithoutDevLicense /d 1 | Out-Null
+
+          # Framework packages the app manifest depends on: VCLibs from the Windows SDK extension SDKs,
+          # and the Windows App Runtime (framework, Main, Singleton, DDLM) from the restored WindowsAppSDK NuGet package.
+          $extensionSdks = "${env:ProgramFiles(x86)}\Microsoft SDKs\Windows Kits\10\ExtensionSDKs"
+          $runtimePackage = Get-ChildItem "$env:USERPROFILE\.nuget\packages\microsoft.windowsappsdk.runtime" -Directory |
+            Sort-Object { [version]($_.Name -replace '-.*$', '') } | Select-Object -Last 1
+          $runtimeMsix = "$($runtimePackage.FullName)\tools\MSIX\win10-x64"
+          $dependencies = @(
+            "$extensionSdks\Microsoft.VCLibs\14.0\Appx\Retail\x64\Microsoft.VCLibs.x64.14.00.appx",
+            "$extensionSdks\Microsoft.VCLibs.Desktop\14.0\Appx\Retail\x64\Microsoft.VCLibs.x64.14.00.Desktop.appx"
+          ) + @(
+            Get-ChildItem "$runtimeMsix\Microsoft.WindowsAppRuntime.?.?.msix"
+            Get-ChildItem "$runtimeMsix\Microsoft.WindowsAppRuntime.Main.*.msix"
+            Get-ChildItem "$runtimeMsix\Microsoft.WindowsAppRuntime.Singleton.*.msix"
+            Get-ChildItem "$runtimeMsix\Microsoft.WindowsAppRuntime.DDLM.*.msix"
+          ).FullName
+          foreach ($dependency in $dependencies) {
+            Write-Host "Installing dependency $dependency"
+            try { Add-AppxPackage -Path $dependency } catch { Write-Warning $_ }
+          }
+          Add-AppxPackage -Register "$layout\AppxManifest.xml"
+
+          # The test app loads its bundle relative to the working directory.
+          if (-not (Test-Path "$layout\ReactApp\Bundle")) {
+            Copy-Item -Recurse "$layout\Bundle" "$layout\ReactApp\Bundle"
+          }
+
+          [xml]$manifest = Get-Content "$layout\AppxManifest.xml"
+          $package = Get-AppxPackage -Name $manifest.Package.Identity.Name
+          Write-Host "Registered $($package.PackageFullName)"
+          Get-AppxPackage -Name *WindowsAppRuntime* | ForEach-Object { Write-Host "Installed $($_.PackageFullName)" }
+          $package.Dependencies | ForEach-Object { Write-Host "Dependency $($_.PackageFullName)" }
+
+          # Keep minidumps of crashes, and report crash events if the app fails.
+          $dumpKey = "HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\ReactApp.exe"
+          New-Item $dumpKey -Force | Out-Null
+          Set-ItemProperty $dumpKey DumpFolder $artifacts.FullName
+          Set-ItemProperty $dumpKey DumpType 1 -Type DWord
+          $launchTime = Get-Date
+          function Write-Diagnostics {
+            Get-ChildItem x64\Release -Recurse -Include ReactApp.pdb, BabylonReactNative.pdb -ErrorAction SilentlyContinue |
+              Copy-Item -Destination $artifacts.FullName
+            Get-Process | Where-Object { $_.ProcessName -match 'ReactApp|cmd' } | Format-Table Id, ProcessName, StartTime | Out-String | Write-Host
+            foreach ($logName in 'Application', 'Microsoft-Windows-AppModel-Runtime/Admin', 'Microsoft-Windows-AppXDeploymentServer/Operational') {
+              Get-WinEvent -FilterHashtable @{ LogName = $logName; StartTime = $launchTime; Level = 1, 2, 3 } -ErrorAction SilentlyContinue |
+                Select-Object -First 10 | ForEach-Object { Write-Host "[$logName] $($_.TimeCreated) $($_.Id): $($_.Message)" }
+            }
+          }
+
+          Invoke-CommandInDesktopPackage -PackageFamilyName $package.PackageFamilyName -AppId App -Command cmd.exe -Args "/c cd /d `"$layout\ReactApp`" && start ReactApp.exe"
+
+          $app = $null
+          for ($i = 0; $i -lt 240 -and -not $app; $i++) {
+            Start-Sleep -Milliseconds 250
+            $app = Get-Process ReactApp -ErrorAction SilentlyContinue | Select-Object -First 1
+          }
+          if (-not $app) {
+            Write-Diagnostics
+            Write-Host "Trying a direct activation for diagnostics"
+            Start-Process "shell:AppsFolder\$($package.PackageFamilyName)!App"
+            Start-Sleep 10
+            Write-Diagnostics
+            throw "ReactApp did not start."
+          }
+          Write-Host "ReactApp started (pid $($app.Id))"
+
+          # Count Babylon Native frames with a breakpoint that logs and continues.
+          $cdb = "${env:ProgramFiles(x86)}\Windows Kits\10\Debuggers\x64\cdb.exe"
+          if (-not (Test-Path $cdb)) { throw "cdb.exe was not found at $cdb." }
+          $log = "$artifacts\cdb.log"
+          Set-Content "$artifacts\cdb.txt" @(
+            'bm /a BabylonReactNative!BabylonNative::RenderView ".echo RENDER_TICK; gc"',
+            'g'
+          )
+          $debugger = Start-Process $cdb -ArgumentList "-p $($app.Id) -logo `"$log`" -cf `"$artifacts\cdb.txt`"" -WindowStyle Hidden -PassThru
+
+          Start-Sleep 45
+
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          Add-Type -Namespace Win32 -Name User32 -MemberDefinition @"
+          [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+          public struct RECT { public int Left, Top, Right, Bottom; }
+          [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+          [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool GetWindowRect(System.IntPtr hWnd, out RECT rect);
+          [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool SetForegroundWindow(System.IntPtr hWnd);
+          "@
+          [Win32.User32]::SetProcessDPIAware() | Out-Null
+          $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bitmap = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+          $app.Refresh()
+          $window = $app.MainWindowHandle
+          if ($window -ne [IntPtr]::Zero) { [Win32.User32]::SetForegroundWindow($window) | Out-Null; Start-Sleep 1 }
+          [System.Drawing.Graphics]::FromImage($bitmap).CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+          $bitmap.Save("$artifacts\screenshot.png")
+
+          # A black or cleared EngineView is one or two colors; the Playground's flat-shaded cubes add several more
+          # and cover a sizeable part of the view.
+          # Sample the middle of the app window, where the Playground's EngineView is laid out.
+          $rect = New-Object Win32.User32+RECT
+          if ($window -eq [IntPtr]::Zero -or -not [Win32.User32]::GetWindowRect($window, [ref]$rect)) {
+            throw "Could not find the ReactApp window."
+          }
+          $left = [Math]::Max($rect.Left, 0); $top = [Math]::Max($rect.Top, 0)
+          $right = [Math]::Min($rect.Right, $bounds.Width); $bottom = [Math]::Min($rect.Bottom, $bounds.Height)
+          $colors = @{}
+          for ($sy = 1; $sy -lt 32; $sy++) {
+            for ($sx = 1; $sx -lt 32; $sx++) {
+              $x = [int]($left + ($right - $left) * (0.25 + 0.5 * $sx / 32))
+              $y = [int]($top + ($bottom - $top) * (0.25 + 0.5 * $sy / 32))
+              $colors[$bitmap.GetPixel($x, $y).ToArgb()] += 1
+            }
+          }
+          $dominant = ($colors.Values | Measure-Object -Maximum).Maximum / (31 * 31)
+          Write-Host ("Window ($($rect.Left),$($rect.Top))-($($rect.Right),$($rect.Bottom)); $($colors.Count) distinct colors sampled; dominant color covers {0:P0}." -f $dominant)
+
+          $alive = [bool](Get-Process -Id $app.Id -ErrorAction SilentlyContinue)
+          Stop-Process -Id $debugger.Id -Force -ErrorAction SilentlyContinue
+          Stop-Process -Id $app.Id -Force -ErrorAction SilentlyContinue
+          Start-Sleep 2
+
+          $ticks = (Select-String -Path $log -Pattern '^RENDER_TICK' -ErrorAction SilentlyContinue | Measure-Object).Count
+          Write-Host "Babylon Native rendered $ticks frames; app alive: $alive"
+          if (-not $alive) {
+            Write-Diagnostics
+            throw "ReactApp exited during the run."
+          }
+          if ($ticks -lt 10) {
+            Get-Content $log -ErrorAction SilentlyContinue | Select-Object -Last 50
+            throw "Babylon Native rendered too few frames ($ticks)."
+          }
+          if ($colors.Count -lt 4 -or $dominant -gt 0.95) {
+            throw "The EngineView looks blank ($($colors.Count) distinct colors, dominant $dominant); see screenshot.png."
+          }
+        working-directory: ./Apps/Playground/windows
+
+      - name: Upload run artifacts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: windows-fabric-run
+          path: ${{ runner.temp }}/fabric-run
+          if-no-files-found: ignore

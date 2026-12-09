@@ -41,8 +41,6 @@ jobs:
       - name: Install packaged sources
         shell: pwsh
         run: |
-          Copy-Item package-windows.json package.json -Force
-          Copy-Item package-lock-windows.json package-lock.json -Force
           $package = Get-ChildItem ../../artifact/babylonjs-react-native-*.tgz -File | Select-Object -First 1
           if (-not $package) {
             throw "BabylonReactNative package artifact was not found."
@@ -53,6 +51,8 @@ jobs:
 
       - name: Generate Windows project
         run: node generate-windows-test-app.mjs
+        env:
+          BABYLON_RN_WINDOWS_ARCH: paper
         working-directory: ./Apps/Playground
 
       - name: Build packaged Windows consumer

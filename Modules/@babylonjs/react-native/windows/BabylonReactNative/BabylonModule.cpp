@@ -19,6 +19,29 @@ void BabylonModule::Initialize(const winrt::Microsoft::ReactNative::ReactContext
 REACT_METHOD(CustomInitialize, L"initialize");
 void BabylonModule::CustomInitialize(const winrt::Microsoft::ReactNative::ReactPromise<bool>& result) noexcept
 {
+#ifdef RNW_NEW_ARCH
+    // On the New Architecture the JSDispatcher/JSRuntime properties are not available, so ExecuteJsi would silently do nothing.
+    // The CallInvoker must be used instead to access the JSI runtime on the JS thread.
+    auto callInvoker = _reactContext.CallInvoker();
+    if (!callInvoker) {
+        result.Reject("The React Native CallInvoker is not available.");
+        return;
+    }
+
+    callInvoker->invokeAsync([result, weakContext{ winrt::make_weak(_reactContext.Handle()) }](facebook::jsi::Runtime& jsiRuntime) {
+        auto jsDispatcher = [weakContext](std::function<void()> func)
+        {
+            if (auto context = weakContext.get())
+            {
+                winrt::Microsoft::ReactNative::ReactContext{ context }.CallInvoker()->invokeAsync([func{ std::move(func) }](facebook::jsi::Runtime&) {
+                    func();
+                });
+            }
+        };
+        BabylonNative::Initialize(jsiRuntime, jsDispatcher);
+        result.Resolve(true);
+    });
+#else
     winrt::Microsoft::ReactNative::ExecuteJsi(_reactContext, [result, weakThis{ this->weak_from_this() }](facebook::jsi::Runtime& jsiRuntime) {
         if (auto trueThis = weakThis.lock()) {
             auto jsDispatcher = [weakThis{ trueThis->weak_from_this() }](std::function<void()> func)
@@ -34,6 +57,7 @@ void BabylonModule::CustomInitialize(const winrt::Microsoft::ReactNative::ReactP
             result.Resolve(true);
         }
     });
+#endif
 }
 
 REACT_METHOD(ResetView, L"resetView");

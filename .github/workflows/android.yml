@@ -32,7 +32,7 @@ jobs:
         working-directory: ./Apps/Playground
 
       - name: Gulp (Android)
-        run: bash ../Apps/NativeTests/build-android-ci.sh
+        run: bash ../Apps/NativeTests/build-android-ci.sh npx gulp buildAndroid
         working-directory: ./Package
 
       - name: Enable emulator acceleration

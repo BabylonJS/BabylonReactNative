@@ -11,6 +11,8 @@ jobs:
     uses: ./.github/workflows/ios.yml
   build-windows:
     uses: ./.github/workflows/windows.yml
+  build-windows-fabric:
+    uses: ./.github/workflows/windows_fabric.yml
   build-typescript:
     uses: ./.github/workflows/typescript.yml
 

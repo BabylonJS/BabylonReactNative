@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if (( $# == 0 )); then
+  echo "Usage: $0 command [args...]" >&2
+  exit 2
+fi
+
 log="$(mktemp)"
 trap 'rm -f "$log"' EXIT
 for attempt in 1 2 3; do
-  if npx gulp buildAndroid 2>&1 | tee "$log"; then
+  if "$@" 2>&1 | tee "$log"; then
     exit 0
   else
     status=$?

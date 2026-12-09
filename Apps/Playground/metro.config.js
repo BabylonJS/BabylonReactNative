@@ -22,6 +22,18 @@ module.exports = mergeConfig(defaultConfig, {
   resolver: {
     platforms: [...defaultConfig.resolver.platforms, "windows"],
     resolveRequest: (context, moduleName, platform) => {
+      // @babylonjs/core 9.38's htmlInCanvasPolyfill.js calls import() with a non-literal specifier,
+      // which Metro rejects ("Invalid call ... import(specifier)") when bundling on every platform and
+      // architecture. Apps that import the @babylonjs/core barrel need the same redirect; see the module README.
+      if (
+        moduleName.endsWith("/htmlInCanvasPolyfill.js") &&
+        context.originModulePath.includes(`${path.sep}@babylonjs${path.sep}core${path.sep}`)
+      ) {
+        return {
+          type: "sourceFile",
+          filePath: path.join(__dirname, "metro-shims", "htmlInCanvasPolyfill.js"),
+        };
+      }
       const relativePath = path.relative(babylonRoot, context.originModulePath);
       if (
         !relativePath.startsWith(`..${path.sep}`) &&

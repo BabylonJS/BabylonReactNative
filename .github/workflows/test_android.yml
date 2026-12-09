@@ -5,7 +5,16 @@ on:
 
 jobs:
   build-test-android:
+    name: build-test-android (${{ matrix.architecture }})
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - architecture: Paper
+            new_arch_enabled: 'false'
+          - architecture: Fabric
+            new_arch_enabled: 'true'
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v4.2.2
@@ -26,16 +35,22 @@ jobs:
           path: ./artifact
 
       - name: Install build package
+        env:
+          BABYLON_NO_CMAKE_POSTINSTALL: '1'
         run: |
-          npm install ../../artifact/babylonjs-react-native-0.0.1.tgz
-          npm install
+          npm ci
+          npm install --no-save --package-lock=false ../../artifact/babylonjs-react-native-0.0.1.tgz
         working-directory: ./Apps/Playground
 
-      - name: Gulp (Android)
-        run: |
-          npm install
-          bash ../Apps/NativeTests/build-android-ci.sh
-        working-directory: ./Package
+      # react-native-test-app disables Gradle's release bundling, so bundle with Metro to check that
+      # an app can bundle the packaged JavaScript, including the codegen specs.
+      - name: Bundle packaged Playground
+        run: npx react-native bundle --platform android --dev false --entry-file index.js --bundle-output "$RUNNER_TEMP/index.android.bundle" --assets-dest "$RUNNER_TEMP/bundle-assets"
+        working-directory: ./Apps/Playground
+
+      - name: Build packaged Playground
+        run: bash ../../NativeTests/build-android-ci.sh ./gradlew :app:assembleRelease -PnewArchEnabled=${{ matrix.new_arch_enabled }} --stacktrace
+        working-directory: ./Apps/Playground/android
 
       - name: Enable emulator acceleration
         run: sudo chmod 0666 /dev/kvm
@@ -48,13 +63,13 @@ jobs:
           target: google_apis
           arch: x86_64
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash Apps/NativeTests/run-android.sh
+          script: bash Apps/NativeTests/run-android.sh -PnewArchEnabled=${{ matrix.new_arch_enabled }}
 
       - name: Upload native test results
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: native-tests-android-package
+          name: native-tests-android-package-${{ matrix.architecture }}
           path: |
             Apps/Playground/node_modules/@babylonjs/react-native/android/build/reports/androidTests
             Apps/Playground/node_modules/@babylonjs/react-native/android/build/outputs/androidTest-results
