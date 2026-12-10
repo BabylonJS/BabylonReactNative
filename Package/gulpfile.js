@@ -283,7 +283,7 @@ const createPackage = async () => {
   exec('npm pack', 'Assembled');
 };
 
-const COMMIT_ID = '57d591c8acd08770eb02177e066a8d73e20546b5';
+const COMMIT_ID = '32fc73660da7ebe5a2f8a243a4d96c07ac7b1d7c';
 const ZIP_URL = `https://github.com/BabylonJS/BabylonNative/archive/${COMMIT_ID}.zip`;
 const TARGET_DIR = path.resolve(__dirname, '../Modules/@babylonjs/react-native/shared/BabylonNative');
 const ZIP_PATH = path.join(TARGET_DIR, `${COMMIT_ID}.zip`);
@@ -428,14 +428,6 @@ const buildBabylonNativeSourceTree = async () => {
   console.log('Renaming BabylonNative-xxx folder ...');
   await renameWithRetries(`${TARGET_DIR}/BabylonNative-${COMMIT_ID}`, `${TARGET_DIR}/Repo`);
   console.log('Rename complete!');
-
-  // Temporary workaround for https://github.com/BabylonJS/BabylonNative/issues/2163.
-  // Remove after that upstream CMake path casing is corrected.
-  const jsiCMakePath = path.join(UNZIP_FOLDER, 'Dependencies/JsRuntimeHost/Core/Node-API-JSI/CMakeLists.txt');
-  const jsiCMake = fs.readFileSync(jsiCMakePath, 'utf8')
-    .replace(/"include(?=\/|")/g, '"Include')
-    .replace(/"source\//g, '"Source/');
-  fs.writeFileSync(jsiCMakePath, jsiCMake);
 
   console.log('Running CMake...');
   await runCMake(UNZIP_FOLDER);
