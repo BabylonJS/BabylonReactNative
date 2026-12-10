@@ -1,0 +1,24 @@
+project(':babylonjs_react-native') {
+    plugins.withId('com.android.library') {
+        def testsDir = rootProject.file('../../NativeTests').canonicalPath
+        android {
+            testBuildType 'release'
+            defaultConfig {
+                testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+                externalNativeBuild.cmake.arguments "-DBABYLON_REACT_NATIVE_TESTS_DIR=${testsDir}"
+            }
+            sourceSets.androidTest {
+                java.srcDirs = ["${testsDir}/android/java"]
+            }
+        }
+        dependencies {
+            androidTestImplementation 'androidx.test:runner:1.6.2'
+            androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+        }
+        androidComponents.finalizeDsl { dsl ->
+            // The standalone instrumentation APK must carry the runtime libraries that the published AAR excludes.
+            dsl.packaging.jniLibs.pickFirsts.addAll(dsl.packaging.jniLibs.excludes)
+            dsl.packaging.jniLibs.excludes.clear()
+        }
+    }
+}
