@@ -19,7 +19,7 @@
     "react": "19.1.4",
     "react-native": "^0.81.6",
     "react-native-permissions": "^5.7.0",
-    "react-native-windows": "0.81.35",
+    "react-native-windows": "1.0.0",
     "react-native-config": "1.7.2"
   },
   "devDependencies": {
