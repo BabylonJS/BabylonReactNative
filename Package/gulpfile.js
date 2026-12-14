@@ -3,7 +3,7 @@ const path = require('path');
 const log = require('fancy-log');
 const gulp = require('gulp');
 const shelljs = require('shelljs');
-const glob = require('glob');
+const { globSync } = require('glob');
 const chalk = require('chalk');
 
 const unzipper = require('unzipper');
@@ -51,6 +51,11 @@ const clean = async () => {
 
 const buildTypeScript = async () => {
   exec('node node_modules/typescript/bin/tsc --noEmit false --outDir ../../../Package/Assembled', '../Modules/@babylonjs/react-native');
+
+  // Codegen specs must ship as typed TypeScript sources: React Native codegen (native builds) and the
+  // Babel static view config plugin (Metro) both parse their type annotations. Drop the compiled output.
+  shelljs.rm('-f', 'Assembled/spec/*.js', 'Assembled/spec/*.js.map', 'Assembled/spec/*.d.ts');
+  shelljs.cp('../Modules/@babylonjs/react-native/spec/*.ts', 'Assembled/spec/');
 
   // Update the 'main' property in package.json to be 'index.js' instead of 'index.ts'
   const packageJson = JSON.parse(fs.readFileSync('Assembled/package.json'));
@@ -233,10 +238,35 @@ const validateAssembled = async () => {
     'Assembled/windows/BabylonReactNative/ReactPackageProvider.h',
     'Assembled/windows/BabylonReactNative/ReactPackageProvider.idl',
     'Assembled/windows/BabylonReactNative/resource.h',
-    'Assembled/windows/CMakeLists.txt'
+    'Assembled/windows/CMakeLists.txt',
+
+    'Assembled/spec',
+    'Assembled/spec/EngineViewNativeComponent.ts',
+    'Assembled/spec/NativeBabylonModule.ts',
+    'Assembled/android/src/newarch',
+    'Assembled/android/src/newarch/java',
+    'Assembled/android/src/newarch/java/com',
+    'Assembled/android/src/newarch/java/com/babylonreactnative',
+    'Assembled/android/src/newarch/java/com/babylonreactnative/EngineViewManagerSpec.java',
+    'Assembled/android/src/newarch/java/com/babylonreactnative/ReactContextHelper.java',
+    'Assembled/android/src/oldarch',
+    'Assembled/android/src/oldarch/java',
+    'Assembled/android/src/oldarch/java/com',
+    'Assembled/android/src/oldarch/java/com/babylonreactnative',
+    'Assembled/android/src/oldarch/java/com/babylonreactnative/EngineViewManagerSpec.java',
+    'Assembled/android/src/oldarch/java/com/babylonreactnative/NativeBabylonModuleSpec.java',
+    'Assembled/android/src/oldarch/java/com/babylonreactnative/ReactContextHelper.java',
+    'Assembled/windows/BabylonReactNative/codegen',
+    'Assembled/windows/BabylonReactNative/codegen/NativeBabylonModuleSpec.g.h',
+    'Assembled/windows/BabylonReactNative/codegen/react',
+    'Assembled/windows/BabylonReactNative/codegen/react/components',
+    'Assembled/windows/BabylonReactNative/codegen/react/components/BabylonReactNativeSpec',
+    'Assembled/windows/BabylonReactNative/codegen/react/components/BabylonReactNativeSpec/EngineView.g.h',
+    'Assembled/windows/BabylonReactNative/EngineViewComponent.cpp',
+    'Assembled/windows/BabylonReactNative/EngineViewComponent.h',
   ];
 
-  const actual = glob.sync('Assembled/**/*', {ignore: [
+  const actual = globSync('Assembled/**/*', {posix: true, ignore: [
     'Assembled/shared/BabylonNative/Repo/**',
     'Assembled/shared/BabylonNative/deps/**',
     'Assembled/windows/BabylonReactNative/Generated Files',
@@ -253,7 +283,7 @@ const createPackage = async () => {
   exec('npm pack', 'Assembled');
 };
 
-const COMMIT_ID = '37d30f54649543290ad25c6c3626c247c1372773';
+const COMMIT_ID = '57d591c8acd08770eb02177e066a8d73e20546b5';
 const ZIP_URL = `https://github.com/BabylonJS/BabylonNative/archive/${COMMIT_ID}.zip`;
 const TARGET_DIR = path.resolve(__dirname, '../Modules/@babylonjs/react-native/shared/BabylonNative');
 const ZIP_PATH = path.join(TARGET_DIR, `${COMMIT_ID}.zip`);
@@ -399,6 +429,14 @@ const buildBabylonNativeSourceTree = async () => {
   await renameWithRetries(`${TARGET_DIR}/BabylonNative-${COMMIT_ID}`, `${TARGET_DIR}/Repo`);
   console.log('Rename complete!');
 
+  // Temporary workaround for https://github.com/BabylonJS/BabylonNative/issues/2163.
+  // Remove after that upstream CMake path casing is corrected.
+  const jsiCMakePath = path.join(UNZIP_FOLDER, 'Dependencies/JsRuntimeHost/Core/Node-API-JSI/CMakeLists.txt');
+  const jsiCMake = fs.readFileSync(jsiCMakePath, 'utf8')
+    .replace(/"include(?=\/|")/g, '"Include')
+    .replace(/"source\//g, '"Source/');
+  fs.writeFileSync(jsiCMakePath, jsiCMake);
+
   console.log('Running CMake...');
   await runCMake(UNZIP_FOLDER);
 
@@ -418,11 +456,12 @@ const buildBabylonNativeSourceTree = async () => {
   // Keep only the 3rdparty folders that bgfx/src actually includes:
   // renderdoc (debug_renderdoc.cpp), metal-cpp (renderer_mtl.h), h264 (video.h),
   // plus stb/sdf.
-  deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/bgfx.cmake-src/bgfx/3rdparty`, ['renderdoc', 'stb', 'sdf', 'metal-cpp', 'h264']);
-  deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/bgfx.cmake-src/bgfx/examples`,['common']);
-  deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/bgfx.cmake-src/bgfx/bindings`);
-  deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/bgfx.cmake-src/bgfx/docs`);
-  deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/bgfx.cmake-src/bgfx/tools`);
+  deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/bgfx-src/3rdparty`, ['renderdoc', 'stb', 'sdf', 'metal-cpp', 'h264']);
+  deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/bgfx-src/examples`,['common']);
+  deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/bgfx-src/bindings`);
+  deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/bgfx-src/docs`);
+  deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/bgfx-src/tools`);
+  deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/bx-src/tests`);
   deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/spirv-cross-src/reference`);
   deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/spirv-cross-src/shaders`);
   deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/spirv-cross-src/shaders-msl`);
@@ -433,7 +472,8 @@ const buildBabylonNativeSourceTree = async () => {
   deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/arcore-android-sdk-src/media`);
   deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/arcore-android-sdk-src/samples`);
   deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/arcore-android-sdk-src/tools`);
-  deleteFolderRecursive(`${DEPS_OUTPUT_DIR}/jsruntimehost-src/Tests`);
+  deleteFolderRecursive(`${UNZIP_FOLDER}/Dependencies/JsRuntimeHost/Tests`);
+  deleteFolderRecursive(`${UNZIP_FOLDER}/Dependencies/UrlLib/Tests`);
 }
 
 const copyFiles = gulp.series(copyCommonFiles, copySharedFiles, copyAndroidARCoreFiles , copyiOSARKitFiles, copyIOSFiles, copyAndroidFiles, copyWindowsFiles);

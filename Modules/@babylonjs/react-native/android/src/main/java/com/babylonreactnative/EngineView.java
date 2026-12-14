@@ -20,7 +20,7 @@ import android.widget.FrameLayout;
 import androidx.annotation.NonNull;
 
 import com.facebook.react.bridge.ReactContext;
-import com.facebook.react.uimanager.UIManagerModule;
+import com.facebook.react.uimanager.UIManagerHelper;
 import com.facebook.react.uimanager.events.EventDispatcher;
 
 import java.io.ByteArrayOutputStream;
@@ -34,11 +34,12 @@ public final class EngineView extends FrameLayout implements SurfaceHolder.Callb
     private SurfaceView xrSurfaceView;
     private boolean isTransparent = false;
     private String androidView = "";
-    private final EventDispatcher reactEventDispatcher;
+    private final ReactContext reactContext;
     private Runnable renderRunnable;
 
     public EngineView(ReactContext reactContext) {
         super(reactContext);
+        this.reactContext = reactContext;
 
         this.setIsTransparentAndAndroidView(false, "");
 
@@ -64,8 +65,15 @@ public final class EngineView extends FrameLayout implements SurfaceHolder.Callb
         this.addView(this.xrSurfaceView);
 
         this.setOnTouchListener(this);
+    }
 
-        this.reactEventDispatcher = reactContext.getNativeModule(UIManagerModule.class).getEventDispatcher();
+    // Works with both the Old (Paper) and New (Fabric) Architecture.
+    private void dispatchSnapshotDataReturned(String imageData) {
+        EventDispatcher eventDispatcher = UIManagerHelper.getEventDispatcherForReactTag(this.reactContext, this.getId());
+        if (eventDispatcher != null) {
+            int surfaceId = UIManagerHelper.getSurfaceId(this);
+            eventDispatcher.dispatchEvent(new SnapshotDataReturnedEvent(surfaceId, this.getId(), imageData));
+        }
     }
 
     public void setAntiAliasing(Integer value) {
@@ -194,8 +202,8 @@ public final class EngineView extends FrameLayout implements SurfaceHolder.Callb
     public void takeSnapshot() {
         // Only supported on API level 24 and up, return a blank image.
         if (android.os.Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
-            SnapshotDataReturnedEvent snapshotEvent = new SnapshotDataReturnedEvent(this.getId(), "");
-            reactEventDispatcher.dispatchEvent(snapshotEvent);
+            dispatchSnapshotDataReturned("");
+            return;
         }
 
         // Create a bitmap that matches the width and height of the EngineView.
@@ -232,8 +240,7 @@ public final class EngineView extends FrameLayout implements SurfaceHolder.Callb
                 bitmap.recycle();
                 encoded = Base64.encodeToString(byteArray, Base64.DEFAULT);
             }
-            SnapshotDataReturnedEvent snapshotEvent = new SnapshotDataReturnedEvent(this.getId(), encoded);
-            reactEventDispatcher.dispatchEvent(snapshotEvent);
+            dispatchSnapshotDataReturned(encoded);
             helperThread.quitSafely();
         };
     }

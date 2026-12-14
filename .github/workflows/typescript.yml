@@ -22,6 +22,11 @@ jobs:
           export BABYLON_NO_CMAKE_POSTINSTALL=1
           npm install
         working-directory: ./Apps/Playground
+      - name: Playground Tests
+        run: |
+          npm test -- --runInBand
+          ruby ios/Podfile.test.rb
+        working-directory: ./Apps/Playground
       - name: Gulp
         run: npx gulp buildAssembled
         working-directory: ./Package

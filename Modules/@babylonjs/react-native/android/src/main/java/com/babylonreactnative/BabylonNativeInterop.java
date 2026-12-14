@@ -37,7 +37,7 @@ public final class BabylonNativeInterop {
 
     public static void initialize(ReactContext reactContext) {
         long jsiRuntimeRef = reactContext.getJavaScriptContextHolder().get();
-        CallInvokerHolder jsCallInvokerHolder = reactContext.getCatalystInstance().getJSCallInvokerHolder();
+        CallInvokerHolder jsCallInvokerHolder = ReactContextHelper.getJSCallInvokerHolder(reactContext);
         BabylonNative.initialize(reactContext, jsiRuntimeRef, jsCallInvokerHolder);
 
         if (BabylonNativeInterop.lifeCycleEventListener != null) {

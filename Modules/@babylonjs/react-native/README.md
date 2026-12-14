@@ -26,6 +26,8 @@ The package declares `@babylonjs/core` (>=9.0.0), `react`, `react-native`, and `
 
 The native camera and XR plugins can be [disabled at build time](#plugins-selection), but `react-native-permissions` is still a declared peer dependency and is imported by the JavaScript module.
 
+Metro cannot bundle `@babylonjs/core` 9.38's `Materials/Textures/HTML/htmlInCanvasPolyfill.js`, which calls `import()` with a non-literal specifier. If your app imports the `@babylonjs/core` barrel, redirect that file to a stub in your Metro `resolveRequest`, as the Playground does in [`metro.config.js`](https://github.com/BabylonJS/BabylonReactNative/blob/master/Apps/Playground/metro.config.js) with [`metro-shims/htmlInCanvasPolyfill.js`](https://github.com/BabylonJS/BabylonReactNative/blob/master/Apps/Playground/metro-shims/htmlInCanvasPolyfill.js). HTML-in-Canvas is a browser feature and isn't available in React Native.
+
 ### Supported Versions
 
 These are the resolved React Native versions in the committed Playground lockfiles at each release tag, not the lower bounds of manifest ranges. The permissive `react` and `react-native` peer dependency ranges do **not** guarantee that every newer React Native version is compatible.
@@ -40,11 +42,22 @@ These are the resolved React Native versions in the committed Playground lockfil
 
 For 2.0.6 through 2.0.8, the Windows Playground locks React Native 0.81.6 with **React Native Windows pinned to 0.81.35** to match the published NuGet packages; 0.81.4 is only the lower bound of the manifest's `^0.81.4` React Native range. Windows project generation uses the legacy renderer and Hermes.
 
+#### React Native architecture
+
+Both React Native architectures are supported; the consuming app selects one at build time.
+
+- **Android**: follows `newArchEnabled` in `android/gradle.properties`. With `true`, the module registers a TurboModule and a Fabric `EngineView` component (validated with Fabric/bridgeless); with `false`, it uses the legacy native module and view manager.
+- **Windows**: follows the React Native Windows project type. Win32/Composition apps (`RnwNewArch`) use the Fabric `EngineView` component; UWP apps use the legacy XAML view manager. Snapshots are not supported on the new architecture.
+- **iOS**: only the legacy architecture is supported. Set `ENV['RCT_NEW_ARCH_ENABLED'] = '0'` at the top of your `Podfile`, before loading React Native's pod scripts, then rerun `pod install`.
+
+#### Babylon Native versions and RTTI
+
 The Babylon.js column below records the package's `@babylonjs/core` peer dependency. The Babylon Native commits are the source pins in `Package/gulpfile.js` at the corresponding release tags.
 
 | Babylon React Native version | Babylon.js peer dependency | Babylon Native commit |
 | ---------------------------- | -------------------------- | --------------------- |
-| 2.0.8 / master               | >=9.0.0                    | [37d30f54649543290ad25c6c3626c247c1372773](https://github.com/BabylonJS/BabylonNative/commit/37d30f54649543290ad25c6c3626c247c1372773) |
+| Latest                       | >=9.0.0                    | [57d591c8acd08770eb02177e066a8d73e20546b5](https://github.com/BabylonJS/BabylonNative/commit/57d591c8acd08770eb02177e066a8d73e20546b5) |
+| 2.0.8                        | >=9.0.0                    | [37d30f54649543290ad25c6c3626c247c1372773](https://github.com/BabylonJS/BabylonNative/commit/37d30f54649543290ad25c6c3626c247c1372773) |
 | 2.0.7                        | >=9.0.0                    | [f4d9efbeeabcfec24105373b99e54fe147669fc1](https://github.com/BabylonJS/BabylonNative/commit/f4d9efbeeabcfec24105373b99e54fe147669fc1) |
 | 2.0.6                        | >=9.0.0                    | [feb0227be8890ec5dcd28c6bfc18275a98bf8d45](https://github.com/BabylonJS/BabylonNative/commit/feb0227be8890ec5dcd28c6bfc18275a98bf8d45) |
 | 2.0.5                        | >=9.0.0                    | [ce2edf0851e0c8483559832a4f8eb9d39c6b2f53](https://github.com/BabylonJS/BabylonNative/commit/ce2edf0851e0c8483559832a4f8eb9d39c6b2f53) |
@@ -56,6 +69,8 @@ The Babylon.js column below records the package's `@babylonjs/core` peer depende
 
 2.0.7 updates Babylon Native and its JsRuntimeHost dependency, and removes obsolete `minz` library links from the iOS podspec and Windows project. The Babylon.js and React Native baselines are unchanged from 2.0.6.
 
+On master, Android and iOS builds set the Babylon Native CMake option `BABYLON_NATIVE_ENABLE_RTTI=ON`, enabling runtime type information (RTTI) throughout Babylon Native and its dependencies. React Native's JSI headers require RTTI for `dynamic_cast`. On iOS, disabling RTTI can also introduce local standard-exception type information in the static archives, preventing host catch clauses from matching libc++ exceptions (for example, `std::invalid_argument` from `std::stoi`) and causing `SIGABRT`. Keep RTTI enabled when embedding these archives; account for this build-option change when comparing binary sizes. The Windows RTTI configuration is unchanged.
+
 See the [release notes](https://github.com/BabylonJS/BabylonReactNative/releases) for changes and the [repository README](https://github.com/BabylonJS/BabylonReactNative#contributing) for local development and packaging instructions.
 
 ### Android Configuration
@@ -63,6 +78,8 @@ See the [release notes](https://github.com/BabylonJS/BabylonReactNative/releases
 Use the SDK, NDK, and JDK required by your React Native version. For React Native 0.81, the effective minimum is **Android API 24**, even though this module's standalone Gradle fallback is API 21. Set `minSdkVersion` in the consuming project's `build.gradle` accordingly; do not lower React Native's minimum.
 
 The supported Android ABIs are `armeabi-v7a`, `arm64-v8a`, and `x86_64`. The 32-bit `x86` ABI is not supported and is filtered out of `reactNativeArchitectures`; use an `x86_64` or `arm64-v8a` emulator instead.
+
+Both React Native architectures are supported. The module follows the app's `newArchEnabled` Gradle property: when it is `true` (the React Native 0.81 default, used by the Playground), `EngineView` is a Fabric component and `BabylonModule` a TurboModule generated by codegen from `spec/`; when it is `false`, the legacy bridge view manager and native module are used.
 
 #### ARCore
 
@@ -142,7 +159,7 @@ Keep the variables set when running `pod install` and native builds. Disabling p
 
 Windows support is experimental. The 2.0.6 through 2.0.8 integrations use React Native Windows **0.81.35** and its matching NuGet packages. Keep the React Native Windows npm version aligned with its published NuGet version rather than allowing npm to select a newer release independently.
 
-The module's MSBuild project builds the embedded Babylon Native sources using CMake and the React Native Windows project's generated C++/WinRT projections. See the [repository's Windows instructions](https://github.com/BabylonJS/BabylonReactNative#universal-windows-platform-uwp) and [packaged-consumer build workflow](https://github.com/BabylonJS/BabylonReactNative/blob/master/.github/workflows/test_windows.yml) for the current UWP, legacy-renderer, NuGet, and C++20 configuration.
+The module's MSBuild project builds the embedded Babylon Native sources using CMake and the React Native Windows project's generated C++/WinRT projections. It supports both React Native architectures: with the new architecture (`RNW_NEW_ARCH`, Fabric/Composition, e.g. a Win32 app) it registers TurboModules and a Fabric `EngineView` component; with the old architecture (UWP, legacy renderer) it uses the XAML view manager. On the new architecture, snapshots are not implemented. See the [repository's Windows instructions](https://github.com/BabylonJS/BabylonReactNative#universal-windows-platform-uwp) and [packaged-consumer build workflow](https://github.com/BabylonJS/BabylonReactNative/blob/master/.github/workflows/test_windows.yml) for the current UWP, legacy-renderer, NuGet, and C++20 configuration.
 
 ### `useEngine`
 
@@ -169,6 +186,29 @@ const MyComponent = () => {
 ```
 
 `useEngine` initially returns `undefined` and disposes the engine when its owning component unmounts. Dispose scenes created by an effect in that effect's cleanup.
+
+### `FontFace` and GUI text
+
+Babylon Native does not automatically provide system fonts to `@babylonjs/gui`. Register a TTF with the exported `FontFace` helper **after the engine initializes and before creating GUI text**; otherwise text can be invisible. Use the same family name for the registered font and the GUI control's `fontFamily`:
+
+```tsx
+import { FontFace } from '@babylonjs/react-native';
+import { AdvancedDynamicTexture, TextBlock } from '@babylonjs/gui';
+
+// Run during scene setup, after useEngine has returned an engine.
+const font = new FontFace('Arial', 'https://example.com/fonts/Arial.ttf');
+await font.load();
+if (!font.loaded) {
+    throw new Error('Failed to load the GUI font');
+}
+
+const gui = AdvancedDynamicTexture.CreateFullscreenUI('UI', true, scene);
+const label = new TextBlock('label', 'Hello Babylon');
+label.fontFamily = 'Arial';
+gui.addControl(label);
+```
+
+Replace the example URL with a reachable TTF you have permission to distribute, or pass an `ArrayBuffer` containing the font bytes. Install `@babylonjs/gui` at the same version as `@babylonjs/core`. `FontFace` is a partial native polyfill: `load()` registers the font with NativeCanvas, and `loaded` is a boolean, not the browser API's promise.
 
 ### `EngineView`
 

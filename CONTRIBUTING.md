@@ -12,3 +12,10 @@ instructions provided by the bot. You will only need to do this once across all 
 This project has adopted the [Microsoft Open Source Code of Conduct](https://opensource.microsoft.com/codeofconduct/).
 For more information see the [Code of Conduct FAQ](https://opensource.microsoft.com/codeofconduct/faq/)
 or contact [opencode@microsoft.com](mailto:opencode@microsoft.com) with any additional questions or comments.
+
+## Mobile native tests
+
+The iOS and Android CI jobs run RTTI and C++ exception-matching tests on a
+simulator or emulator for both source and npm package builds. The tests exercise
+the Babylon Native `NativeEngine` archive built through Babylon React Native.
+See [Apps/NativeTests](Apps/NativeTests/README.md) for coverage and local commands.
