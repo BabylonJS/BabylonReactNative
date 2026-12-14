@@ -32,11 +32,9 @@ namespace BabylonNative
     namespace
     {
         Dispatcher g_inlineDispatcher{ [](const std::function<void()>& func) { func(); } };
-#if defined(__APPLE__) || defined(BABYLON_REACT_NATIVE_WIN32_BACK_BUFFER)
         // The current resource must outlive the graphics device, including during static destruction.
         RetainedNativeObject g_graphicsResource{};
         bool g_graphicsConfigurationUpdated{};
-#endif
         std::optional<Babylon::Graphics::Device> g_graphicsDevice{};
         std::unique_ptr<Babylon::Polyfills::Canvas> g_nativeCanvas{};
     }
@@ -157,9 +155,7 @@ namespace BabylonNative
             }
             m_isRenderingEnabled = true;
             m_newEngine = false;
-#if defined(__APPLE__) || defined(BABYLON_REACT_NATIVE_WIN32_BACK_BUFFER)
             g_graphicsConfigurationUpdated = true;
-#endif
         }
 
         void UpdateMSAA(uint8_t value)
@@ -192,12 +188,10 @@ namespace BabylonNative
             {
                 g_graphicsDevice->StartRenderingCurrentFrame();
                 g_graphicsDevice->FinishRenderingCurrentFrame();
-#if defined(__APPLE__) || defined(BABYLON_REACT_NATIVE_WIN32_BACK_BUFFER)
                 if (g_graphicsConfigurationUpdated)
                 {
                     g_graphicsResource.ReleaseRetired();
                 }
-#endif
             }
         }
 
@@ -212,12 +206,10 @@ namespace BabylonNative
             {
                 g_nativeCanvas->FlushGraphicResources();
                 g_graphicsDevice->DisableRendering();
-#if defined(__APPLE__) || defined(BABYLON_REACT_NATIVE_WIN32_BACK_BUFFER)
                 if (g_graphicsConfigurationUpdated)
                 {
                     g_graphicsResource.ReleaseRetired();
                 }
-#endif
             }
 
             m_isRenderingEnabled = false;
