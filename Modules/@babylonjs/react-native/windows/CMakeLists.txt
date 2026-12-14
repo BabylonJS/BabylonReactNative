@@ -17,7 +17,13 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # BabylonNative CMake entry
 set(BABYLON_NATIVE_BUILD_APPS OFF CACHE BOOL "")
-set(BABYLON_NATIVE_USE_SWAPCHAINPANEL ON CACHE BOOL "")
+if(WINDOWS_STORE)
+    # Old architecture (UWP): Babylon Native renders into a XAML SwapChainPanel.
+    set(BABYLON_NATIVE_USE_SWAPCHAINPANEL ON CACHE BOOL "")
+else()
+    # New architecture (Win32/Composition): Babylon Native renders into a render target provided by the view.
+    set(BABYLON_NATIVE_USE_SWAPCHAINPANEL OFF CACHE BOOL "")
+endif()
 
 message(STATUS "Using C++/WinRT projections from ${CPPWINRT_INCLUDE_PATH}")
 include_directories(BEFORE "${CPPWINRT_INCLUDE_PATH}")

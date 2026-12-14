@@ -1,9 +1,9 @@
-import React, { Component, FunctionComponent, SyntheticEvent, useCallback, useEffect, useState, useRef, useMemo } from 'react';
-import { ViewProps, View, Text, findNodeHandle, UIManager } from 'react-native';
+import React, { ElementRef, FunctionComponent, useCallback, useEffect, useState, useRef, useMemo } from 'react';
+import { HostComponent, NativeSyntheticEvent, ViewProps, View, Text } from 'react-native';
 import { Camera, SceneInstrumentation } from '@babylonjs/core';
 import { ReactNativeEngine } from './ReactNativeEngine';
 import { useModuleInitializer, useRenderLoop } from './NativeEngineHook';
-import { NativeEngineViewProps, NativeEngineView } from './NativeEngineView';
+import { NativeEngineViewProps, NativeEngineView, NativeEngineViewCommands } from './NativeEngineView';
 
 export interface EngineViewProps extends ViewProps {
     camera?: Camera;
@@ -26,7 +26,7 @@ interface SceneStats {
 export const EngineView: FunctionComponent<EngineViewProps> = (props: EngineViewProps) => {
     //const [fps, setFps] = useState<number>();
     const [sceneStats, setSceneStats] = useState<SceneStats>();
-    const engineViewRef = useRef<Component<NativeEngineViewProps>>(null);
+    const engineViewRef = useRef<ElementRef<HostComponent<NativeEngineViewProps>>>(null);
     const snapshotPromise = useRef<{ promise: Promise<string>, resolve: (data: string) => void } | null>(null);
     const isTransparent = props.isTransparent ?? false;
     const antiAliasing = props.antiAliasing ?? 0;
@@ -91,10 +91,9 @@ export const EngineView: FunctionComponent<EngineViewProps> = (props: EngineView
                             throw new Error("Resolution functions not initialized after snapshot promise creation.");
                         }
 
-                        UIManager.dispatchViewManagerCommand(
-                            findNodeHandle(engineViewRef.current),
-                            "takeSnapshot",
-                            []);
+                        if (engineViewRef.current) {
+                            NativeEngineViewCommands.takeSnapshot(engineViewRef.current);
+                        }
                     }
 
                     return snapshotPromise.current.promise;
@@ -104,9 +103,8 @@ export const EngineView: FunctionComponent<EngineViewProps> = (props: EngineView
     }, [props.onInitialized]);
 
     // Handle snapshot data returned.
-    const snapshotDataReturnedHandler = useCallback((event: SyntheticEvent) => {
-        // The nativeEvent is a DOMEvent which doesn't have a typescript definition. Cast it to an Event object with a data property.
-        const { data } = event.nativeEvent as Event & { data: string };
+    const snapshotDataReturnedHandler = useCallback((event: NativeSyntheticEvent<{ data: string }>) => {
+        const { data } = event.nativeEvent;
         if (snapshotPromise.current) {
             snapshotPromise.current.resolve(data);
             snapshotPromise.current = null;

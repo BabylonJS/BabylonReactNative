@@ -10,4 +10,20 @@ workspace 'Playground.xcworkspace'
 # react-native-permissions
 setup_permissions(['Camera'])
 
-use_test_app!
+use_test_app!(
+  :post_install => proc do |installer|
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |config|
+        deployment_target = config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] || '0'
+        if Gem::Version.new(deployment_target) < Gem::Version.new('16.0')
+          config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '16.0'
+        end
+
+        # fmt 11.0.2's consteval path fails with Xcode 27 in C++20 mode.
+        if target.name == 'fmt'
+          config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17'
+        end
+      end
+    end
+  end
+)

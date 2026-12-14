@@ -84,6 +84,10 @@ namespace BabylonNative
         {
 #if defined(__APPLE__)
             m_graphicsConfig.Window = (Babylon::Graphics::WindowT)window.layer;
+#elif defined(BABYLON_REACT_NATIVE_WIN32_BACK_BUFFER)
+            m_graphicsConfig.Window = window.Window;
+            m_graphicsConfig.Device = window.Device;
+            m_graphicsConfig.BackBufferColor = window.BackBuffer;
 #else
             m_graphicsConfig.Window = window;
 #endif
@@ -101,6 +105,9 @@ namespace BabylonNative
             else
             {
                 g_graphicsDevice->UpdateWindow(m_graphicsConfig.Window);
+#if defined(BABYLON_REACT_NATIVE_WIN32_BACK_BUFFER)
+                g_graphicsDevice->UpdateBackBuffer(m_graphicsConfig.BackBufferColor);
+#endif
                 g_graphicsDevice->UpdateSize(m_graphicsConfig.Width, m_graphicsConfig.Height);
             }
             g_graphicsDevice->UpdateMSAA(mMSAAValue);
