@@ -1,4 +1,9 @@
 #include "BabylonNative.h"
+#include "RetainedNativeObject.h"
+
+#if defined(BABYLON_REACT_NATIVE_WIN32_BACK_BUFFER)
+#include <d3d11.h>
+#endif
 
 #include <Babylon/Graphics/Device.h>
 #include <Babylon/JsRuntime.h>
@@ -27,6 +32,9 @@ namespace BabylonNative
     namespace
     {
         Dispatcher g_inlineDispatcher{ [](const std::function<void()>& func) { func(); } };
+        // The current resource must outlive the graphics device, including during static destruction.
+        RetainedNativeObject g_graphicsResource{};
+        bool g_graphicsConfigurationUpdated{};
         std::optional<Babylon::Graphics::Device> g_graphicsDevice{};
         std::unique_ptr<Babylon::Polyfills::Canvas> g_nativeCanvas{};
     }
@@ -83,8 +91,22 @@ namespace BabylonNative
         void UpdateView(WindowType window, size_t width, size_t height)
         {
 #if defined(__APPLE__)
-            m_graphicsConfig.Window = (Babylon::Graphics::WindowT)window.layer;
+            g_graphicsConfigurationUpdated = false;
+            CALayer* layer{ window.layer };
+            [layer retain];
+            g_graphicsResource.Update(std::shared_ptr<void>{ layer, [](void* value) { [(CALayer*)value release]; } });
+            m_graphicsConfig.Window = (Babylon::Graphics::WindowT)layer;
 #elif defined(BABYLON_REACT_NATIVE_WIN32_BACK_BUFFER)
+            g_graphicsConfigurationUpdated = false;
+            if (window.BackBuffer)
+            {
+                window.BackBuffer->AddRef();
+                g_graphicsResource.Update(std::shared_ptr<void>{ window.BackBuffer, [](void* value) { static_cast<ID3D11RenderTargetView*>(value)->Release(); } });
+            }
+            else
+            {
+                g_graphicsResource.Update({});
+            }
             m_graphicsConfig.Window = window.Window;
             m_graphicsConfig.Device = window.Device;
             m_graphicsConfig.BackBufferColor = window.BackBuffer;
@@ -133,6 +155,7 @@ namespace BabylonNative
             }
             m_isRenderingEnabled = true;
             m_newEngine = false;
+            g_graphicsConfigurationUpdated = true;
         }
 
         void UpdateMSAA(uint8_t value)
@@ -165,6 +188,10 @@ namespace BabylonNative
             {
                 g_graphicsDevice->StartRenderingCurrentFrame();
                 g_graphicsDevice->FinishRenderingCurrentFrame();
+                if (g_graphicsConfigurationUpdated)
+                {
+                    g_graphicsResource.ReleaseRetired();
+                }
             }
         }
 
@@ -179,6 +206,10 @@ namespace BabylonNative
             {
                 g_nativeCanvas->FlushGraphicResources();
                 g_graphicsDevice->DisableRendering();
+                if (g_graphicsConfigurationUpdated)
+                {
+                    g_graphicsResource.ReleaseRetired();
+                }
             }
 
             m_isRenderingEnabled = false;

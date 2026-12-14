@@ -1,5 +1,6 @@
 #include "NativeSmokeTests.h"
 #include "NativeArchiveProbe.h"
+#include "RetainedNativeObject.h"
 
 #include <exception>
 #include <stdexcept>
@@ -8,6 +9,49 @@
 
 namespace NativeTests {
 const char *Run() {
+  std::weak_ptr<int> first;
+  std::weak_ptr<int> second;
+  std::weak_ptr<int> current;
+  {
+    BabylonNative::RetainedNativeObject resources;
+    auto resource = std::make_shared<int>(1);
+    first = resource;
+    resources.Update(resource);
+    resources.Update(resource);
+    resource = std::make_shared<int>(2);
+    second = resource;
+    resources.Update(resource);
+    resource = std::make_shared<int>(3);
+    current = resource;
+    resources.Update(resource);
+    resource.reset();
+    if (first.expired() || second.expired() || current.expired()) {
+      return "A graphics resource was released before frame completion";
+    }
+    resources.ReleaseRetired();
+    if (!first.expired() || !second.expired() || current.expired()) {
+      return "Graphics resources were not retired correctly";
+    }
+  }
+  if (!current.expired()) {
+    return "Current graphics resource outlived its owner";
+  }
+  {
+    BabylonNative::RetainedNativeObject resources;
+    auto resource = std::make_shared<int>(4);
+    current = resource;
+    resources.Update(resource);
+    resources.Update({});
+    resource.reset();
+    if (current.expired()) {
+      return "Clearing a graphics resource released it before frame completion";
+    }
+    resources.ReleaseRetired();
+    if (!current.expired()) {
+      return "Cleared graphics resource was not retired";
+    }
+  }
+
   bool caught{};
   try {
     ThrowNativeException();
