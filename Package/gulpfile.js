@@ -175,6 +175,7 @@ const validateAssembled = async () => {
     'Assembled/shared',
     'Assembled/shared/BabylonNative.h',
     'Assembled/shared/BabylonNative.cpp',
+    'Assembled/shared/RetainedNativeObject.h',
     'Assembled/shared/BabylonNative',
     'Assembled/shared/XrAnchorHelper.h',
     'Assembled/shared/XrContextHelper.h',

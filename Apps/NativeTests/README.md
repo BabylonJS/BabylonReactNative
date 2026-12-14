@@ -4,12 +4,11 @@ The source and package-validation iOS/Android CI jobs **run** these tests on a s
 
 Android CI follows BabylonNative's test setup: Ubuntu 24.04 with KVM acceleration and an API 33 `google_apis` x86_64 emulator. Android package validation runs on both Paper and Fabric. The pre-emulator Android build retries Maven Central HTTP 429 responses; instrumentation failures are not retried. The iOS host builds with the iOS Simulator SDK.
 
-Source-tree assembly corrects the pinned BabylonNative Node-API-JSI CMake paths to match its `Include` and `Source` directories on case-sensitive filesystems.
-
 The same C++ tests exercise:
 
 - `dynamic_cast` and `typeid` across a translation unit compiled into the actual `NativeEngine` archive, using that target's RTTI policy.
 - Host catches of an archive-thrown `std::invalid_argument`, libc++-thrown `std::invalid_argument` and `std::out_of_range`, and a libc++ exception caught through `std::exception`.
+- Retention and retirement of replaced graphics resources across multiple updates.
 
 Android reports failures through JUnit instrumentation. The iOS runner waits up to 600 seconds from launch for a fresh result and requires an explicit PASS from the installed test app.
 

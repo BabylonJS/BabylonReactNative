@@ -8,6 +8,7 @@ set(SHARED_INCLUDES
 set(SHARED_SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/DispatchFunction.h"
     "${CMAKE_CURRENT_LIST_DIR}/BabylonNative.h"
+    "${CMAKE_CURRENT_LIST_DIR}/RetainedNativeObject.h"
     "${CMAKE_CURRENT_LIST_DIR}/BabylonNative.cpp" PARENT_SCOPE)
 
 if (${BABYLON_NATIVE_PLUGIN_NATIVECAMERA})

@@ -21,4 +21,5 @@ else()
         XCODE_ATTRIBUTE_CLANG_ENABLE_OBJC_ARC YES)
 endif()
 
+target_include_directories(${TEST_HOST} PRIVATE "${BABYLON_REACT_NATIVE_SHARED_DIR}")
 target_compile_options(${TEST_HOST} PRIVATE -frtti -fexceptions)
