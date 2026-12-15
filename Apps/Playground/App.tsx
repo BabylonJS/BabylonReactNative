@@ -222,7 +222,6 @@ const EngineScreen: FunctionComponent<ViewProps> = (props: ViewProps) => {
               camera={camera}
               onInitialized={onInitialized}
               displayFrameRate={true}
-              antiAliasing={2}
             />
             {sliderAvailable && (
               <Slider
