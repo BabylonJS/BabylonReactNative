@@ -8,6 +8,16 @@
 #import <UIKit/UIKit.h>
 #import <MetalKit/MetalKit.h>
 
+#ifdef RCT_NEW_ARCH_ENABLED
+#import <React/RCTViewComponentView.h>
+#import <react/renderer/components/BabylonReactNativeSpec/ComponentDescriptors.h>
+#import <react/renderer/components/BabylonReactNativeSpec/EventEmitters.h>
+#import <react/renderer/components/BabylonReactNativeSpec/Props.h>
+#import <react/renderer/components/BabylonReactNativeSpec/RCTComponentViewHelpers.h>
+
+using namespace facebook::react;
+#endif
+
 @interface EngineView : MTKView
 
 @property (nonatomic, copy) RCTDirectEventBlock onSnapshotDataReturned;
@@ -111,6 +121,69 @@
 }
 
 @end
+
+#ifdef RCT_NEW_ARCH_ENABLED
+@interface BabylonEngineViewComponentView : RCTViewComponentView <RCTEngineViewViewProtocol>
+@end
+
+@implementation BabylonEngineViewComponentView {
+    EngineView* engineView;
+    BOOL initializedProps;
+}
+
++ (ComponentDescriptorProvider)componentDescriptorProvider {
+    return concreteComponentDescriptorProvider<EngineViewComponentDescriptor>();
+}
+
++ (BOOL)shouldBeRecycled {
+    return NO;
+}
+
+- (instancetype)initWithFrame:(CGRect)frame {
+    if (self = [super initWithFrame:frame]) {
+        _props = std::make_shared<const EngineViewProps>();
+        engineView = [[EngineView alloc] init:nil];
+        __weak BabylonEngineViewComponentView* weakSelf = self;
+        engineView.onSnapshotDataReturned = ^(NSDictionary* result) {
+            BabylonEngineViewComponentView* strongSelf = weakSelf;
+            if (strongSelf && strongSelf->_eventEmitter) {
+                auto emitter = std::static_pointer_cast<const EngineViewEventEmitter>(strongSelf->_eventEmitter);
+                emitter->onSnapshotDataReturned({[result[@"data"] UTF8String]});
+            }
+        };
+        self.contentView = engineView;
+    }
+    return self;
+}
+
+- (void)updateProps:(const Props::Shared&)props oldProps:(const Props::Shared&)oldProps {
+    const auto& previous = *std::static_pointer_cast<const EngineViewProps>(_props);
+    const auto& next = *std::static_pointer_cast<const EngineViewProps>(props);
+    if (!initializedProps || previous.isTransparent != next.isTransparent) {
+        [engineView setIsTransparentFlag:@(next.isTransparent)];
+    }
+    if (!initializedProps || previous.antiAliasing != next.antiAliasing) {
+        [engineView setMSAA:@(next.antiAliasing)];
+    }
+    initializedProps = YES;
+    [super updateProps:props oldProps:oldProps];
+}
+
+- (void)updateLayoutMetrics:(const LayoutMetrics&)layoutMetrics oldLayoutMetrics:(const LayoutMetrics&)oldLayoutMetrics {
+    [super updateLayoutMetrics:layoutMetrics oldLayoutMetrics:oldLayoutMetrics];
+    [BabylonNativeInterop updateView:engineView];
+}
+
+- (void)handleCommand:(const NSString*)commandName args:(const NSArray*)args {
+    RCTEngineViewHandleCommand(self, commandName, args);
+}
+
+- (void)takeSnapshot {
+    [engineView takeSnapshot];
+}
+
+@end
+#endif
 
 
 @interface EngineViewManager : RCTViewManager

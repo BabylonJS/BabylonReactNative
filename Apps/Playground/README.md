@@ -21,6 +21,8 @@ Run `npm start` from this directory. The configuration uses `@react-native/metro
 
 Use the [repository setup instructions](../../README.md#preparing-a-new-repo), then run `pod install` in `ios` and open `ios/BRNPlayground.xcworkspace`. See [React Native architecture](../../Modules/@babylonjs/react-native/README.md#react-native-architecture) for selecting the legacy or New Architecture.
 
+The scaling slider uses a Fabric-only iOS implementation and is hidden when running the Playground with the legacy architecture.
+
 The Podfile uses the `react-native-test-app` `post_install` callback, preserving React Native's own post-install setup. It raises pod deployment targets below iOS 16.0 (including `RNPermissions` privacy bundles) to 16.0 and overrides only `fmt` to C++17. These settings avoid Xcode 27's unsupported deployment-target errors and fmt 11.0.2's C++20 `consteval` failure. Higher deployment targets and other pods' C++ settings are preserved. Rerun `pod install` after pulling these changes; the native Xcode build still requires macOS and Xcode.
 
 ## Configuration regression tests

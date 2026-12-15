@@ -48,7 +48,7 @@ Both React Native architectures are supported; the consuming app selects one at 
 
 - **Android**: follows `newArchEnabled` in `android/gradle.properties`. With `true`, the module registers a TurboModule and a Fabric `EngineView` component (validated with Fabric/bridgeless); with `false`, it uses the legacy native module and view manager.
 - **Windows**: follows the React Native Windows project type. Win32/Composition apps (`RnwNewArch`) use the Fabric `EngineView` component; UWP apps use the legacy XAML view manager. Snapshots are not supported on the new architecture.
-- **iOS**: only the legacy architecture is supported. Set `ENV['RCT_NEW_ARCH_ENABLED'] = '0'` at the top of your `Podfile`, before loading React Native's pod scripts, then rerun `pod install`.
+- **iOS**: follows `RCT_NEW_ARCH_ENABLED` when installing CocoaPods. The new architecture uses a Fabric `EngineView` component; the legacy architecture uses the existing view manager. Rerun `pod install` and rebuild after changing architectures.
 
 #### Babylon Native versions and RTTI
 

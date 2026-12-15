@@ -130,6 +130,46 @@ describe("Playground controls", () => {
     expect(renderer!.root.findByType("EngineView").props.antiAliasing).toBe(samples);
   });
 
+  it.each([
+    ["ios", false, false, false],
+    ["ios", true, false, true],
+    ["ios", false, true, true],
+    ["android", false, false, true],
+    ["windows", true, false, false],
+  ] as const)(
+    "shows the slider on %s with bridgeless=%s and Fabric manager=%s: %s",
+    async (platform, bridgeless, fabricManager, expected) => {
+      jest.replaceProperty(Platform, "OS", platform);
+      jest.spyOn(console, "warn").mockImplementation(() => {});
+      const bridgelessDescriptor = Object.getOwnPropertyDescriptor(global, "RN$Bridgeless");
+      const fabricDescriptor = Object.getOwnPropertyDescriptor(global, "nativeFabricUIManager");
+      try {
+        Object.defineProperty(global, "RN$Bridgeless", {
+          configurable: true, value: bridgeless,
+        });
+        Object.defineProperty(global, "nativeFabricUIManager", {
+          configurable: true, value: fabricManager ? {} : undefined,
+        });
+        let renderer: TestRenderer.ReactTestRenderer;
+        await act(async () => {
+          renderer = TestRenderer.create(<App />);
+        });
+        expect(renderer!.root.findAllByType("Slider")).toHaveLength(expected ? 1 : 0);
+      } finally {
+        if (bridgelessDescriptor) {
+          Object.defineProperty(global, "RN$Bridgeless", bridgelessDescriptor);
+        } else {
+          Reflect.deleteProperty(global, "RN$Bridgeless");
+        }
+        if (fabricDescriptor) {
+          Object.defineProperty(global, "nativeFabricUIManager", fabricDescriptor);
+        } else {
+          Reflect.deleteProperty(global, "nativeFabricUIManager");
+        }
+      }
+    }
+  );
+
   it("shows an error when XR cannot start", async () => {
     mockCreateDefaultXRExperienceAsync.mockRejectedValue(
       new Error("XR is unavailable")

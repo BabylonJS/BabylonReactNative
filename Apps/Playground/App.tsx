@@ -44,13 +44,20 @@ import {
 import "@babylonjs/loaders";
 import Slider from "@react-native-community/slider";
 
-// The slider's Windows implementation is Paper-only and is not autolinked into the Fabric app (see react-native.config.js).
-const sliderAvailable =
-  Platform.OS !== "windows" || (global as any).nativeFabricUIManager == null;
-
 const EngineScreen: FunctionComponent<ViewProps> = (props: ViewProps) => {
   const defaultScale = 1;
   const enableSnapshots = false;
+  const nativeGlobals = global as typeof globalThis & {
+    nativeFabricUIManager?: unknown;
+    "RN$Bridgeless"?: boolean;
+  };
+  const isFabric =
+    nativeGlobals["RN$Bridgeless"] === true ||
+    nativeGlobals.nativeFabricUIManager != null;
+  // Slider 5 is Fabric-only on iOS; its Windows implementation is Paper-only.
+  const legacyIOS = Platform.OS === "ios" && !isFabric;
+  const sliderAvailable =
+    !legacyIOS && (Platform.OS !== "windows" || !isFabric);
 
   const engine = useEngine();
   const [toggleView, setToggleView] = useState(false);
@@ -65,6 +72,12 @@ const EngineScreen: FunctionComponent<ViewProps> = (props: ViewProps) => {
   const [trackingState, setTrackingState] = useState<WebXRTrackingState>();
   const [xrError, setXrError] = useState<string>();
   const [controlsHeight, setControlsHeight] = useState(0);
+
+  useEffect(() => {
+    if (legacyIOS) {
+      console.warn("The scaling slider is unavailable with the iOS legacy architecture.");
+    }
+  }, [legacyIOS]);
 
   useEffect(() => {
     if (engine) {

@@ -1776,11 +1776,66 @@ PODS:
     - ReactCommon/turbomodule/core
     - SocketRocket
     - Yoga
-  - react-native-config (1.5.5):
-    - react-native-config/App (= 1.5.5)
-  - react-native-config/App (1.5.5):
+  - react-native-config (1.7.2):
+    - react-native-config/App (= 1.7.2)
+  - react-native-config/App (1.7.2):
+    - boost
+    - DoubleConversion
+    - fast_float
+    - fmt
+    - glog
+    - hermes-engine
+    - RCT-Folly
+    - RCT-Folly/Fabric
+    - RCTRequired
+    - RCTTypeSafety
     - React-Core
-  - react-native-slider (4.5.7):
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-ImageManager
+    - React-jsi
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/bridging
+    - ReactCommon/turbomodule/core
+    - SocketRocket
+    - Yoga
+  - react-native-slider (5.2.2):
+    - boost
+    - DoubleConversion
+    - fast_float
+    - fmt
+    - glog
+    - hermes-engine
+    - RCT-Folly
+    - RCT-Folly/Fabric
+    - RCTRequired
+    - RCTTypeSafety
+    - React-Core
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-ImageManager
+    - React-jsi
+    - react-native-slider/common (= 5.2.2)
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/bridging
+    - ReactCommon/turbomodule/core
+    - SocketRocket
+    - Yoga
+  - react-native-slider/common (5.2.2):
     - boost
     - DoubleConversion
     - fast_float
@@ -2313,7 +2368,7 @@ PODS:
     - React-perflogger (= 0.81.6)
     - React-utils (= 0.81.6)
     - SocketRocket
-  - ReactNativeHost (0.5.16):
+  - ReactNativeHost (0.5.23):
     - boost
     - DoubleConversion
     - fast_float
@@ -2333,6 +2388,7 @@ PODS:
     - React-ImageManager
     - React-jsi
     - React-NativeModulesApple
+    - React-RCTAppDelegate
     - React-RCTFabric
     - React-renderercss
     - React-rendererdebug
@@ -2342,12 +2398,38 @@ PODS:
     - ReactCommon/turbomodule/core
     - SocketRocket
     - Yoga
-  - ReactTestApp-DevSupport (5.1.5):
+  - ReactTestApp-DevSupport (5.4.17):
     - React-Core
     - React-jsi
   - ReactTestApp-Resources (1.0.0-dev)
-  - RNPermissions (5.5.1):
+  - RNPermissions (5.7.0):
+    - boost
+    - DoubleConversion
+    - fast_float
+    - fmt
+    - glog
+    - hermes-engine
+    - RCT-Folly
+    - RCT-Folly/Fabric
+    - RCTRequired
+    - RCTTypeSafety
     - React-Core
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-ImageManager
+    - React-jsi
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/bridging
+    - ReactCommon/turbomodule/core
+    - SocketRocket
+    - Yoga
   - SocketRocket (0.7.1)
   - Yoga (0.0.0)
 
@@ -2637,23 +2719,23 @@ SPEC CHECKSUMS:
   React-logger: 32be4f50f3c01660f86a98c1326cc7c6bf21980b
   React-Mapbuffer: acfada26d7e3b20fa26e2cfe8ed7e870d985c57d
   React-microtasksnativemodule: 0134c9afbfdf920ac715a328619ab863869b0998
-  react-native-babylon: da23f64158c6e0baac44e2fef65c107a58cf7c9e
-  react-native-config: 3367df9c1f25bb96197007ec531c7087ed4554c3
-  react-native-slider: f69c02eed05225fa4dda1f8c71d34e674fba61aa
+  react-native-babylon: e2b9ab1ca2d0ddd47ed4186d57cd1894c68deac5
+  react-native-config: e3f61a0a1c2da65efc877c76bb4ea75ac2c7b043
+  react-native-slider: f22e88501835c958bfe957936b77f8cbbde21e83
   React-NativeModulesApple: ae0596d8a33c90e62b394b08bab780ec767b57f9
   React-oscompat: d5e3366fbd6c7150e17c1bda85eab583a6fa9fce
   React-perflogger: f5b616d0c00af09b69818484cb4750bb5cbd2053
   React-performancetimeline: b4ed2d0845d8da101d4af613aa495170673ab8f4
   React-RCTActionSheet: bf9dd7b376bee98da0105476aeb6a23d7d03822e
   React-RCTAnimation: 9452ae36aca70b66cb6eb107dd0fdb88e611997d
-  React-RCTAppDelegate: a66c7792bb10ea017d028916c390ff004f8a7700
+  React-RCTAppDelegate: d2d434b41d9f8a07861a05d6e5c5fe664a622a57
   React-RCTBlob: 4926f66486c116493727ca504097c72757604d2b
-  React-RCTFabric: 909e9bdbf3914a6f6dc1a4127e0cd4af46dfc24d
-  React-RCTFBReactNativeSpec: f57cab14340982fb0908a033e84d0b7852075b59
+  React-RCTFabric: 67408654f4e7e5ad8ec5647b8cf4c5399d44a6cf
+  React-RCTFBReactNativeSpec: 026f4ba838830cdd1c230c23af5a280d71dc32c5
   React-RCTImage: 5b16f901f577872c9eb0f449e8c6aa1f5ee44b23
   React-RCTLinking: 805821252cf278f2ca442b7e8bb8d64203fe0581
   React-RCTNetwork: 0b7279b355c9f6f56762a86f8e28f9b097a9da4f
-  React-RCTRuntime: cab7c6ba8013cbb2eab48d71e746d8ea86a09a06
+  React-RCTRuntime: f6b32a87040918474640d2797035245b432da1fb
   React-RCTSettings: 244aaafd60ab44992d1a99d7d20e4c0d5055c131
   React-RCTText: 0428432a3e083d85333637d20e05d73f13357179
   React-RCTVibration: e25066ab445312a35e1cb8ea9d0aeecb138fa616
@@ -2670,13 +2752,13 @@ SPEC CHECKSUMS:
   ReactAppDependencyProvider: 13abb80c2fe164aecc43564432bc5e927e3b3185
   ReactCodegen: 91862ea69b2c0e4dde6443d198c2115b02d0b0ed
   ReactCommon: 04075034bbde9c33dc6ad0f947a635c9e05d775d
-  ReactNativeHost: c7a9bb20aa7402bd6977f601bfb44651e85084a9
-  ReactTestApp-DevSupport: 869ad0018d7c260674c61b9e3a6a92773d16301d
+  ReactNativeHost: 32ff4fc693876d53157dd2f1d67eb6e2430f8c05
+  ReactTestApp-DevSupport: 093ef8cc0c711873c02d933509cf383d328c14eb
   ReactTestApp-Resources: 1bd9ff10e4c24f2ad87101a32023721ae923bccf
-  RNPermissions: 82b4f9fd14783fc279974465b842a68b8dfbc357
+  RNPermissions: 0be603f4d5ddd3f990ee43d9660c04eaf529f754
   SocketRocket: d4aabe649be1e368d1318fdf28a022d714d65748
   Yoga: 3196a843cc5f4bc433f1a41cf17cdf804a01a529
 
-PODFILE CHECKSUM: a6dea692e73c28b3e5b11547f1a2a01b0c61f09c
+PODFILE CHECKSUM: 5e7d988789f6961e51b78d5d3f0dc2b44a272551
 
 COCOAPODS: 1.16.2
