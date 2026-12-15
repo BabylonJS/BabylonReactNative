@@ -1,5 +1,6 @@
 import React from "react";
 import TestRenderer, { act } from "react-test-renderer";
+import { Platform } from "react-native";
 
 const mockEnterXRAsync = jest.fn();
 const mockExitXRAsync = jest.fn();
@@ -76,6 +77,10 @@ jest.mock("@babylonjs/loaders", () => ({}));
 import App from "../App";
 
 describe("Playground controls", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   beforeEach(() => {
     jest.clearAllMocks();
     mockEnterXRAsync.mockResolvedValue(mockXrSession);
@@ -109,6 +114,20 @@ describe("Playground controls", () => {
       })
     );
     expect(controls.props.style.zIndex).toBeGreaterThan(0);
+  });
+
+  it.each([
+    ["android", 0],
+    ["ios", 2],
+    ["windows", 2],
+  ] as const)("uses the expected MSAA setting on %s", async (platform, samples) => {
+    jest.replaceProperty(Platform, "OS", platform);
+    let renderer: TestRenderer.ReactTestRenderer;
+    await act(async () => {
+      renderer = TestRenderer.create(<App />);
+    });
+
+    expect(renderer!.root.findByType("EngineView").props.antiAliasing).toBe(samples);
   });
 
   it("shows an error when XR cannot start", async () => {
