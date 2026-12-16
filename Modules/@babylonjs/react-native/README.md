@@ -22,6 +22,8 @@ To load formats such as glTF, also install `@babylonjs/loaders` at the same vers
 
 The package declares `@babylonjs/core` (>=9.0.0), `react`, `react-native`, and `react-native-permissions` (>=3.0.0) as **peer dependencies**. Add them to your application and resolve any peer dependency errors or warnings during installation.
 
+Importing `@babylonjs/react-native` does not initialize its native runtime. Initialization starts automatically when your application uses `useEngine()` or mounts `EngineView`; there is no separate setup call. If Babylon is an optional feature in your app, defer mounting that part of the component tree until the feature is needed.
+
 `useEngine` uses `react-native-permissions` to request camera access for XR and native camera use. Follow the [react-native-permissions setup instructions](https://github.com/zoontek/react-native-permissions#setup): enable the `Camera` permission handler in your iOS `Podfile`, provide `NSCameraUsageDescription` in `Info.plist`, and declare `android.permission.CAMERA` in `AndroidManifest.xml` when using these features.
 
 The native camera and XR plugins can be [disabled at build time](#plugins-selection), but `react-native-permissions` is still a declared peer dependency and is imported by the JavaScript module.
