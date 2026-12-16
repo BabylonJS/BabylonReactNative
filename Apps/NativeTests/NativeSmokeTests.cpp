@@ -1,6 +1,9 @@
 #include "NativeSmokeTests.h"
 #include "NativeArchiveProbe.h"
 #include "RetainedNativeObject.h"
+#if defined(__APPLE__)
+#include "TextDecoderTests.h"
+#endif
 
 #include <exception>
 #include <stdexcept>
@@ -109,6 +112,11 @@ const char *Run() {
   if (typeid(*base) != typeid(Derived)) {
     return "Cross-archive type_info mismatch";
   }
+#if defined(__APPLE__)
+  if (const char *failure = RunTextDecoderTests()) {
+    return failure;
+  }
+#endif
   return nullptr;
 }
 } // namespace NativeTests

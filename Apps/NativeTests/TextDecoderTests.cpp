@@ -1,32 +1,80 @@
-#include <Babylon/Polyfills/TextDecoder.h>
-#include <jsc/JSCRuntime.h>
+#include "TextDecoderTests.h"
+
+#include <BabylonNative.h>
+#include <JSCRuntime.h>
 #include <jsi/jsi.h>
-#include <napi/env.h>
 
-#include <stdexcept>
+#include <functional>
+#include <memory>
 
-int main()
-{
-    auto runtime = facebook::jsc::makeJSCRuntime();
-    auto env = Napi::Attach(*runtime);
-    auto check = [&](const char* script) {
-        auto result = runtime->evaluateJavaScript(
-            std::make_shared<facebook::jsi::StringBuffer>(script), "TextDecoderTests.js");
-        if (!result.getBool())
+namespace {
+struct DeinitializeBabylonNative {
+    ~DeinitializeBabylonNative() {
+        BabylonNative::Deinitialize();
+    }
+};
+}
+
+const char *NativeTests::RunTextDecoderTests() {
+    try {
         {
-            throw std::runtime_error(script);
+            auto runtime = facebook::jsc::makeJSCRuntime();
+            auto existingDecoder = facebook::jsi::Function::createFromHostFunction(
+                *runtime,
+                facebook::jsi::PropNameID::forAscii(*runtime, "TextDecoder"),
+                0,
+                [](facebook::jsi::Runtime &, const facebook::jsi::Value &, const facebook::jsi::Value *, size_t) {
+                    return facebook::jsi::Value::undefined();
+                });
+            runtime->global().setProperty(*runtime, "TextDecoder", existingDecoder);
+            runtime->global().setProperty(*runtime, "existingTextDecoder", existingDecoder);
+            BabylonNative::Initialize(*runtime, [](std::function<void()> callback) {
+                callback();
+            });
+            DeinitializeBabylonNative deinitialize;
+
+            const auto result = runtime->evaluateJavaScript(
+                std::make_shared<facebook::jsi::StringBuffer>(
+                    "TextDecoder === existingTextDecoder"),
+                "TextDecoderExisting.js");
+            if (!result.getBool()) {
+                return "BRN replaced an existing TextDecoder";
+            }
         }
-    };
 
-    check("globalThis.TextDecoder = function Existing() {}; globalThis.existing = TextDecoder; true");
-    Babylon::Polyfills::TextDecoder::Initialize(env);
-    check("TextDecoder === existing");
+        auto runtime = facebook::jsc::makeJSCRuntime();
+        DeinitializeBabylonNative deinitialize;
+        runtime->global().setProperty(*runtime, "TextDecoder", facebook::jsi::Value::undefined());
+        BabylonNative::Initialize(*runtime, [](std::function<void()> callback) {
+            callback();
+        });
 
-    check("delete globalThis.TextDecoder; typeof TextDecoder === 'undefined'");
-    Babylon::Polyfills::TextDecoder::Initialize(env);
-    check("typeof TextDecoder === 'function' && new TextDecoder().decode(new Uint8Array([0,72,105,0]).subarray(1,3)) === 'Hi'");
-    check("new TextDecoder('utf-16le').decode(new Uint8Array([0xff,0xfe,72,0,105,0])) === 'Hi'");
-    check("(() => { try { new TextDecoder('gb18030'); return false; } catch { return true; } })()");
+        const auto result = runtime->evaluateJavaScript(
+            std::make_shared<facebook::jsi::StringBuffer>(R"JS(
+                (() => {
+                    if (typeof TextDecoder !== "function") return false;
+                    const decoder = new TextDecoder("utf-8");
+                    if (decoder.decode(new Uint8Array([0x48, 0x69])) !== "Hi") return false;
+                    if (new TextDecoder("utf-16le").decode(new Uint8Array([0xff, 0xfe, 0x48, 0, 0x69, 0])) !== "Hi") return false;
+                    for (const createDecoder of [
+                        () => new TextDecoder("utf-8", { fatal: true }),
+                        () => new TextDecoder("utf-8", { ignoreBOM: true }),
+                        () => decoder.decode(new Uint8Array([0x61]), { stream: true }),
+                    ]) {
+                        try {
+                            createDecoder();
+                            return false;
+                        } catch (error) {
+                            if (!(error instanceof TypeError)) return false;
+                        }
+                    }
+                    return true;
+                })()
+            )JS"),
+            "TextDecoderTests.js");
 
-    Napi::Detach(env);
+        return result.getBool() ? nullptr : "BRN TextDecoder registration or unsupported-option checks failed";
+    } catch (...) {
+        return "BRN TextDecoder initialization or decoding threw unexpectedly";
+    }
 }

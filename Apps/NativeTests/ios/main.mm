@@ -1,14 +1,29 @@
 #import <UIKit/UIKit.h>
 
 #include "NativeSmokeTests.h"
+
 @interface NativeSmokeTestsDelegate : UIResponder <UIApplicationDelegate>
-@property(nonatomic, strong) UIWindow *window;
 @end
 
 @implementation NativeSmokeTestsDelegate
 - (BOOL)application:(UIApplication *)application
     didFinishLaunchingWithOptions:(NSDictionary *)options {
-  self.window = [[UIWindow alloc] initWithFrame:UIScreen.mainScreen.bounds];
+  return YES;
+}
+@end
+
+@interface NativeSmokeTestsSceneDelegate : UIResponder <UIWindowSceneDelegate>
+@property(nonatomic, strong) UIWindow *window;
+@end
+
+@implementation NativeSmokeTestsSceneDelegate
+- (void)scene:(UIScene *)scene
+    willConnectToSession:(UISceneSession *)session
+                 options:(UISceneConnectionOptions *)connectionOptions {
+  if (![scene isKindOfClass:UIWindowScene.class]) {
+    return;
+  }
+  self.window = [[UIWindow alloc] initWithWindowScene:(UIWindowScene *)scene];
   self.window.rootViewController = [UIViewController new];
   [self.window makeKeyAndVisible];
 
@@ -17,7 +32,7 @@
     if (const char *failure = NativeTests::Run()) {
       result = [NSString stringWithFormat:@"FAIL: %s\n", failure];
     } else {
-      result = @"PASS: cross-archive RTTI and libc++ exception matching\n";
+      result = @"PASS: native smoke and TextDecoder registration checks\n";
     }
     NSLog(@"%@", result);
     auto documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory,
@@ -33,7 +48,6 @@
       abort();
     }
   });
-  return YES;
 }
 @end
 

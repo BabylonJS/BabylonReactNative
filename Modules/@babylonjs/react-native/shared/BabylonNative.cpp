@@ -73,7 +73,42 @@ namespace BabylonNative
             Babylon::Plugins::NativeTracing::Initialize(m_env);
 
             // Initialize Babylon Native polyfills
+            const bool hasTextDecoder{ !m_env.Global().Get("TextDecoder").IsUndefined() };
             Babylon::Polyfills::TextDecoder::Initialize(m_env);
+            if (!hasTextDecoder)
+            {
+                jsiRuntime.evaluateJavaScript(
+                    std::make_shared<jsi::StringBuffer>(R"JS(
+                        (() => {
+                            const NativeTextDecoder = globalThis.TextDecoder;
+                            class TextDecoder extends NativeTextDecoder {
+                                constructor(encoding, options) {
+                                    if (options != null && typeof options !== "object") {
+                                        throw new TypeError("TextDecoder options must be an object.");
+                                    }
+                                    if (options != null && Boolean(options.fatal)) {
+                                        throw new TypeError("The native TextDecoder fallback does not support fatal decoding.");
+                                    }
+                                    if (options != null && Boolean(options.ignoreBOM)) {
+                                        throw new TypeError("The native TextDecoder fallback does not support ignoreBOM.");
+                                    }
+                                    super(encoding);
+                                }
+                                decode(input, options) {
+                                    if (options != null && typeof options !== "object") {
+                                        throw new TypeError("TextDecoder.decode options must be an object.");
+                                    }
+                                    if (options != null && Boolean(options.stream)) {
+                                        throw new TypeError("The native TextDecoder fallback does not support streaming.");
+                                    }
+                                    return super.decode(input);
+                                }
+                            }
+                            globalThis.TextDecoder = TextDecoder;
+                        })()
+                    )JS"),
+                    "BabylonNativeTextDecoder.js");
+            }
             Babylon::Polyfills::Window::Initialize(m_env);
 
             // NOTE: React Native's XMLHttpRequest is slow and allocates a lot of memory. This does not override

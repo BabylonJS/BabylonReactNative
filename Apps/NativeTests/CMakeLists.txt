@@ -11,9 +11,17 @@ else()
     set(TEST_HOST BabylonNativeSmokeTests)
     add_executable(BabylonNativeSmokeTests MACOSX_BUNDLE
         "${CMAKE_CURRENT_LIST_DIR}/NativeSmokeTests.cpp"
+        "${CMAKE_CURRENT_LIST_DIR}/TextDecoderTests.cpp"
+        "${REACTNATIVE_DIR}/ReactCommon/jsc/JSCRuntime.cpp"
         "${CMAKE_CURRENT_LIST_DIR}/ios/main.mm")
-    target_include_directories(BabylonNativeSmokeTests PRIVATE "${CMAKE_CURRENT_LIST_DIR}")
-    target_link_libraries(BabylonNativeSmokeTests PRIVATE NativeEngine "-framework UIKit")
+    target_include_directories(BabylonNativeSmokeTests PRIVATE
+        "${CMAKE_CURRENT_LIST_DIR}"
+        "${REACTNATIVE_DIR}/ReactCommon/jsc")
+    target_link_libraries(BabylonNativeSmokeTests PRIVATE
+        BabylonNative
+        "-framework UIKit"
+        "-framework CoreVideo"
+        "-framework JavaScriptCore")
     set_target_properties(BabylonNativeSmokeTests PROPERTIES
         MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_LIST_DIR}/ios/Info.plist"
         XCODE_ATTRIBUTE_PRODUCT_BUNDLE_IDENTIFIER "org.babylonjs.NativeSmokeTests"

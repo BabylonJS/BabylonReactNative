@@ -18,7 +18,7 @@ Use the React version required by your React Native application. React Native 0.
 
 To load formats such as glTF, also install `@babylonjs/loaders` at the same version as `@babylonjs/core` and import it in your application.
 
-BRN installs a native `TextDecoder` when it initializes if the runtime does not already provide one. Native initialization is asynchronous, so applications importing `@babylonjs/loaders` before initialization still need a `TextDecoder` polyfill installed before those imports, as in the Playground. The native fallback supports UTF-8 and UTF-16 only; it does not support `fatal`, `ignoreBOM`, streaming, or `DataView`. For example, OBJ automatic detection cannot reliably decode GB18030 with this fallback; use a full polyfill when these features are needed.
+BRN installs a native `TextDecoder` when it initializes if the runtime does not already provide one. This adds a global to host applications that lack it. Native initialization is asynchronous, so applications importing `@babylonjs/loaders` before initialization still need a `TextDecoder` polyfill installed before those imports, as in the Playground. The native fallback supports UTF-8 and UTF-16 only; `fatal: true`, `ignoreBOM: true`, streaming decode, and `DataView` input throw or are unsupported. For example, OBJ automatic detection cannot reliably decode GB18030 with this fallback; use a full polyfill when these features are needed.
 
 ### Dependencies
 
