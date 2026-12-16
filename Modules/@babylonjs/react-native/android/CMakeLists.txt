@@ -93,6 +93,7 @@ if (TARGET NativeCamera)
     disable_warnings(NativeCamera)
 endif()
 disable_warnings(XMLHttpRequest)
+disable_warnings(TextDecoder) # deprecated stl in Node-API-JSI
 disable_warnings(Graphics)
 disable_warnings(NativeEngine)
 disable_warnings(NativeInput)
@@ -254,6 +255,7 @@ target_include_directories(
         PRIVATE $<TARGET_PROPERTY:NativeInput,INCLUDE_DIRECTORIES>
         PRIVATE $<TARGET_PROPERTY:Window,INCLUDE_DIRECTORIES>
         PRIVATE $<TARGET_PROPERTY:XMLHttpRequest,INCLUDE_DIRECTORIES>
+        PRIVATE $<TARGET_PROPERTY:TextDecoder,INCLUDE_DIRECTORIES>
         PRIVATE $<TARGET_PROPERTY:NativeCamera,INCLUDE_DIRECTORIES>
         PRIVATE $<TARGET_PROPERTY:NativeXr,INCLUDE_DIRECTORIES>
         PRIVATE $<TARGET_PROPERTY:NativeCapture,INCLUDE_DIRECTORIES>
@@ -273,6 +275,7 @@ target_link_libraries(${PACKAGE_NAME}
     NativeEngine
     Canvas
     XMLHttpRequest
+    TextDecoder
     NativeInput
     NativeCapture
     NativeOptimizations

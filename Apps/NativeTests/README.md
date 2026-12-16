@@ -22,6 +22,12 @@ From the repository root on macOS, with Xcode and an iOS simulator runtime insta
 bash Apps/NativeTests/run-ios.sh
 ```
 
+On macOS, test the native `TextDecoder` registration and decoding directly with JavaScriptCore and JSI:
+
+```sh
+bash Apps/NativeTests/run-text-decoder-macos.sh
+```
+
 With an Android emulator or device connected and the Android SDK/NDK configured:
 
 ```sh

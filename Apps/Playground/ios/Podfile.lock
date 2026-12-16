@@ -2719,7 +2719,7 @@ SPEC CHECKSUMS:
   React-logger: 32be4f50f3c01660f86a98c1326cc7c6bf21980b
   React-Mapbuffer: acfada26d7e3b20fa26e2cfe8ed7e870d985c57d
   React-microtasksnativemodule: 0134c9afbfdf920ac715a328619ab863869b0998
-  react-native-babylon: e2b9ab1ca2d0ddd47ed4186d57cd1894c68deac5
+  react-native-babylon: d81e6c9eb281e06c73a857430d9b28db0b546268
   react-native-config: e3f61a0a1c2da65efc877c76bb4ea75ac2c7b043
   react-native-slider: f22e88501835c958bfe957936b77f8cbbde21e83
   React-NativeModulesApple: ae0596d8a33c90e62b394b08bab780ec767b57f9

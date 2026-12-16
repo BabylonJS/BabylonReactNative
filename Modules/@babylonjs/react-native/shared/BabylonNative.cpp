@@ -21,6 +21,7 @@
 #include <Babylon/Polyfills/Window.h>
 #include <Babylon/Polyfills/XMLHttpRequest.h>
 #include <Babylon/Polyfills/Canvas.h>
+#include <Babylon/Polyfills/TextDecoder.h>
 
 #include <DispatchFunction.h>
 
@@ -72,6 +73,7 @@ namespace BabylonNative
             Babylon::Plugins::NativeTracing::Initialize(m_env);
 
             // Initialize Babylon Native polyfills
+            Babylon::Polyfills::TextDecoder::Initialize(m_env);
             Babylon::Polyfills::Window::Initialize(m_env);
 
             // NOTE: React Native's XMLHttpRequest is slow and allocates a lot of memory. This does not override
