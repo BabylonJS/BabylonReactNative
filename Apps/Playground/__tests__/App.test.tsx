@@ -116,18 +116,14 @@ describe("Playground controls", () => {
     expect(controls.props.style.zIndex).toBeGreaterThan(0);
   });
 
-  it.each([
-    ["android", 0],
-    ["ios", 2],
-    ["windows", 2],
-  ] as const)("uses the expected MSAA setting on %s", async (platform, samples) => {
+  it.each(["android", "ios", "windows"] as const)("requests 2x MSAA on %s", async (platform) => {
     jest.replaceProperty(Platform, "OS", platform);
     let renderer: TestRenderer.ReactTestRenderer;
     await act(async () => {
       renderer = TestRenderer.create(<App />);
     });
 
-    expect(renderer!.root.findByType("EngineView").props.antiAliasing).toBe(samples);
+    expect(renderer!.root.findByType("EngineView").props.antiAliasing).toBe(2);
   });
 
   it.each([

@@ -58,7 +58,7 @@ The Babylon.js column below records the package's `@babylonjs/core` peer depende
 
 | Babylon React Native version | Babylon.js peer dependency | Babylon Native commit |
 | ---------------------------- | -------------------------- | --------------------- |
-| Latest                       | >=9.0.0                    | [32fc73660da7ebe5a2f8a243a4d96c07ac7b1d7c](https://github.com/BabylonJS/BabylonNative/commit/32fc73660da7ebe5a2f8a243a4d96c07ac7b1d7c) |
+| Latest                       | >=9.0.0                    | [8f440cddd60b8610435fb0bcd2818f09b6cb0e9b](https://github.com/BabylonJS/BabylonNative/commit/8f440cddd60b8610435fb0bcd2818f09b6cb0e9b) |
 | 2.0.8                        | >=9.0.0                    | [37d30f54649543290ad25c6c3626c247c1372773](https://github.com/BabylonJS/BabylonNative/commit/37d30f54649543290ad25c6c3626c247c1372773) |
 | 2.0.7                        | >=9.0.0                    | [f4d9efbeeabcfec24105373b99e54fe147669fc1](https://github.com/BabylonJS/BabylonNative/commit/f4d9efbeeabcfec24105373b99e54fe147669fc1) |
 | 2.0.6                        | >=9.0.0                    | [feb0227be8890ec5dcd28c6bfc18275a98bf8d45](https://github.com/BabylonJS/BabylonNative/commit/feb0227be8890ec5dcd28c6bfc18275a98bf8d45) |

@@ -284,7 +284,7 @@ const createPackage = async () => {
   exec('npm pack', 'Assembled');
 };
 
-const COMMIT_ID = '32fc73660da7ebe5a2f8a243a4d96c07ac7b1d7c';
+const COMMIT_ID = '8f440cddd60b8610435fb0bcd2818f09b6cb0e9b';
 const ZIP_URL = `https://github.com/BabylonJS/BabylonNative/archive/${COMMIT_ID}.zip`;
 const TARGET_DIR = path.resolve(__dirname, '../Modules/@babylonjs/react-native/shared/BabylonNative');
 const ZIP_PATH = path.join(TARGET_DIR, `${COMMIT_ID}.zip`);
