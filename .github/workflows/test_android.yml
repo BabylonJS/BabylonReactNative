@@ -55,6 +55,18 @@ jobs:
       - name: Enable emulator acceleration
         run: sudo chmod 0666 /dev/kvm
 
+      # The runner image's sdkmanager cannot read the current SDK repository metadata reliably.
+      - name: Install Android emulator
+        run: |
+          curl -fsSLo "$RUNNER_TEMP/commandlinetools.zip" https://dl.google.com/android/repository/commandlinetools-linux-17093898_latest.zip
+          echo "004febf4fc1c08a429c3a8bb9811ce5b48c69652  $RUNNER_TEMP/commandlinetools.zip" | sha1sum -c -
+          rm -rf "$RUNNER_TEMP/commandlinetools" "$ANDROID_HOME/cmdline-tools/latest"
+          unzip -q "$RUNNER_TEMP/commandlinetools.zip" -d "$RUNNER_TEMP/commandlinetools"
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          mv "$RUNNER_TEMP/commandlinetools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install emulator
+
       - name: Run native smoke tests (Android Emulator)
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         timeout-minutes: 45
