@@ -8,10 +8,10 @@ This quick overview will help you understand the constructs provided by Babylon 
 
 ### Installation
 
-The latest stable release is **2.0.8**. In an existing React Native application using the [versions below](#supported-versions), install the package and its peer dependencies:
+The latest stable release is **2.0.10**; 2.0.9 was never published to npm. In an existing React Native application using the [versions below](#supported-versions), install the package and its peer dependencies:
 
 ```sh
-npm install @babylonjs/react-native@2.0.8 @babylonjs/core@^9.0.0 react-native-permissions@^5.4.1
+npm install @babylonjs/react-native@2.0.10 @babylonjs/core@^9.0.0 react-native-permissions@^5.4.1
 ```
 
 Use the React version required by your React Native application. React Native 0.81 requires **Node.js 20.19.4 or later**. Follow the platform configuration below before building the app.
@@ -36,17 +36,18 @@ These are the resolved React Native versions in the committed Playground lockfil
 
 | Babylon React Native version | React Native (iOS / Android) | React Native Windows |
 | ---------------------------- | --------------------------- | -------------------- |
-| 2.0.8 / master               | 0.81.6                      | 0.81.35              |
+| 2.0.10 / master              | 0.81.6                      | 0.81.35              |
+| 2.0.8                        | 0.81.6                      | 0.81.35              |
 | 2.0.7                        | 0.81.6                      | 0.81.35              |
 | 2.0.6                        | 0.81.6                      | 0.81.35              |
 | 2.0.5                        | 0.81.6                      | 0.81.21              |
 | 2.0.0 - 2.0.4                | 0.79.4                      | 0.79.1               |
 
-For 2.0.6 through 2.0.8, the Windows Playground locks React Native 0.81.6 with **React Native Windows pinned to 0.81.35** to match the published NuGet packages; 0.81.4 is only the lower bound of the manifest's `^0.81.4` React Native range. Windows project generation uses the legacy renderer and Hermes.
+For 2.0.6 through 2.0.10, the Windows Playground locks React Native 0.81.6 with **React Native Windows pinned to 0.81.35** to match the published NuGet packages; 0.81.4 is only the lower bound of the manifest's `^0.81.4` React Native range. Windows project generation uses the legacy renderer and Hermes.
 
 #### React Native architecture
 
-Both React Native architectures are supported; the consuming app selects one at build time.
+Both React Native architectures are supported; the consuming app selects one at build time. Releases up to and including 2.0.10 support only the legacy architecture on every platform.
 
 - **Android**: follows `newArchEnabled` in `android/gradle.properties`. With `true`, the module registers a TurboModule and a Fabric `EngineView` component (validated with Fabric/bridgeless); with `false`, it uses the legacy native module and view manager.
 - **Windows**: follows the React Native Windows project type. Win32/Composition apps (`RnwNewArch`) use the Fabric `EngineView` component; UWP apps use the legacy XAML view manager. Snapshots are not supported on the new architecture.
@@ -59,6 +60,7 @@ The Babylon.js column below records the package's `@babylonjs/core` peer depende
 | Babylon React Native version | Babylon.js peer dependency | Babylon Native commit |
 | ---------------------------- | -------------------------- | --------------------- |
 | Latest                       | >=9.0.0                    | [8f440cddd60b8610435fb0bcd2818f09b6cb0e9b](https://github.com/BabylonJS/BabylonNative/commit/8f440cddd60b8610435fb0bcd2818f09b6cb0e9b) |
+| 2.0.10                       | >=9.0.0                    | [57d591c8acd08770eb02177e066a8d73e20546b5](https://github.com/BabylonJS/BabylonNative/commit/57d591c8acd08770eb02177e066a8d73e20546b5) |
 | 2.0.8                        | >=9.0.0                    | [37d30f54649543290ad25c6c3626c247c1372773](https://github.com/BabylonJS/BabylonNative/commit/37d30f54649543290ad25c6c3626c247c1372773) |
 | 2.0.7                        | >=9.0.0                    | [f4d9efbeeabcfec24105373b99e54fe147669fc1](https://github.com/BabylonJS/BabylonNative/commit/f4d9efbeeabcfec24105373b99e54fe147669fc1) |
 | 2.0.6                        | >=9.0.0                    | [feb0227be8890ec5dcd28c6bfc18275a98bf8d45](https://github.com/BabylonJS/BabylonNative/commit/feb0227be8890ec5dcd28c6bfc18275a98bf8d45) |
@@ -71,7 +73,7 @@ The Babylon.js column below records the package's `@babylonjs/core` peer depende
 
 2.0.7 updates Babylon Native and its JsRuntimeHost dependency, and removes obsolete `minz` library links from the iOS podspec and Windows project. The Babylon.js and React Native baselines are unchanged from 2.0.6.
 
-On master, Android and iOS builds set the Babylon Native CMake option `BABYLON_NATIVE_ENABLE_RTTI=ON`, enabling runtime type information (RTTI) throughout Babylon Native and its dependencies. React Native's JSI headers require RTTI for `dynamic_cast`. On iOS, disabling RTTI can also introduce local standard-exception type information in the static archives, preventing host catch clauses from matching libc++ exceptions (for example, `std::invalid_argument` from `std::stoi`) and causing `SIGABRT`. Keep RTTI enabled when embedding these archives; account for this build-option change when comparing binary sizes. The Windows RTTI configuration is unchanged.
+Since 2.0.10, Android and iOS builds set the Babylon Native CMake option `BABYLON_NATIVE_ENABLE_RTTI=ON`, enabling runtime type information (RTTI) throughout Babylon Native and its dependencies. React Native's JSI headers require RTTI for `dynamic_cast`. On iOS, disabling RTTI can also introduce local standard-exception type information in the static archives, preventing host catch clauses from matching libc++ exceptions (for example, `std::invalid_argument` from `std::stoi`) and causing `SIGABRT`. Keep RTTI enabled when embedding these archives; account for this build-option change when comparing binary sizes. The Windows RTTI configuration is unchanged.
 
 See the [release notes](https://github.com/BabylonJS/BabylonReactNative/releases) for changes and the [repository README](https://github.com/BabylonJS/BabylonReactNative#contributing) for local development and packaging instructions.
 
@@ -159,7 +161,7 @@ Keep the variables set when running `pod install` and native builds. Disabling p
 
 ### Windows Configuration
 
-Windows support is experimental. The 2.0.6 through 2.0.8 integrations use React Native Windows **0.81.35** and its matching NuGet packages. Keep the React Native Windows npm version aligned with its published NuGet version rather than allowing npm to select a newer release independently.
+Windows support is experimental. The 2.0.6 through 2.0.10 integrations use React Native Windows **0.81.35** and its matching NuGet packages. Keep the React Native Windows npm version aligned with its published NuGet version rather than allowing npm to select a newer release independently.
 
 The module's MSBuild project builds the embedded Babylon Native sources using CMake and the React Native Windows project's generated C++/WinRT projections. It supports both React Native architectures: with the new architecture (`RNW_NEW_ARCH`, Fabric/Composition, e.g. a Win32 app) it registers TurboModules and a Fabric `EngineView` component; with the old architecture (UWP, legacy renderer) it uses the XAML view manager. On the new architecture, snapshots are not implemented. See the [repository's Windows instructions](https://github.com/BabylonJS/BabylonReactNative#universal-windows-platform-uwp) and [packaged-consumer build workflow](https://github.com/BabylonJS/BabylonReactNative/blob/master/.github/workflows/test_windows.yml) for the current UWP, legacy-renderer, NuGet, and C++20 configuration.
 
