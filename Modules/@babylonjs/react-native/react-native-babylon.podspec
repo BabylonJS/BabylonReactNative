@@ -33,6 +33,7 @@ items = ['/shared/BabylonNative/Repo/Polyfills/Canvas',
   '/_deps/glslang-build/SPIRV',
   '/shared/BabylonNative/Repo/Dependencies/UrlLib',
   '/shared/BabylonNative/Repo/Dependencies/JsRuntimeHost/Polyfills/XMLHttpRequest',
+  '/shared/BabylonNative/Repo/Dependencies/JsRuntimeHost/Polyfills/TextDecoder',
   '/shared/BabylonNative/Repo/Dependencies/JsRuntimeHost/Polyfills/Scheduling',
   '/shared/BabylonNative/Repo/Dependencies/JsRuntimeHost/Core/JsRuntime',
   '/shared/BabylonNative/Repo/Dependencies/JsRuntimeHost/Core/Node-API-JSI',
@@ -99,6 +100,7 @@ Pod::Spec.new do |s|
           'UrlLib',
           'Window',
           'XMLHttpRequest',
+          'TextDecoder',
           'ShaderCache',
           'ShaderCompiler']
 

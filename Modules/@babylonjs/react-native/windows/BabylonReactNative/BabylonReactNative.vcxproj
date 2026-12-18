@@ -161,6 +161,7 @@
         $(BabylonNativeBuildDir)shared\babylonnative\Repo\Dependencies\JsRuntimeHost\Core\JsRuntime\$(Configuration);
         $(BabylonNativeBuildDir)shared\babylonnative\Repo\Dependencies\JsRuntimeHost\Core\Node-API-JSI\$(Configuration);
         $(BabylonNativeBuildDir)shared\babylonnative\Repo\Dependencies\JsRuntimeHost\Polyfills\XMLHttpRequest\$(Configuration);
+        $(BabylonNativeBuildDir)shared\babylonnative\Repo\Dependencies\JsRuntimeHost\Polyfills\TextDecoder\$(Configuration);
         $(BabylonNativeBuildDir)shared\babylonnative\Repo\Dependencies\JsRuntimeHost\Core\Foundation\$(Configuration);
         $(BabylonNativeBuildDir)shared\babylonnative\Repo\Dependencies\UrlLib\$(Configuration);
         $(BabylonNativeBuildDir)shared\babylonnative\Repo\Dependencies\bgfx.cmake\cmake\bgfx\$(Configuration);
@@ -222,6 +223,7 @@
         Window.lib;
         Scheduling.lib;
         XMLHttpRequest.lib;
+        TextDecoder.lib;
         WindowsApp.lib;
         %(AdditionalDependencies);
       </AdditionalDependencies>
@@ -278,6 +280,7 @@
         Window.lib;
         Scheduling.lib;
         XMLHttpRequest.lib;
+        TextDecoder.lib;
         WindowsApp.lib;
         %(AdditionalDependencies);
       </AdditionalDependencies>

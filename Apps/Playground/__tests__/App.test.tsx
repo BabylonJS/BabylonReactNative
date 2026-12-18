@@ -1,5 +1,6 @@
 import React from "react";
 import TestRenderer, { act } from "react-test-renderer";
+import { Platform } from "react-native";
 
 const mockEnterXRAsync = jest.fn();
 const mockExitXRAsync = jest.fn();
@@ -76,6 +77,10 @@ jest.mock("@babylonjs/loaders", () => ({}));
 import App from "../App";
 
 describe("Playground controls", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   beforeEach(() => {
     jest.clearAllMocks();
     mockEnterXRAsync.mockResolvedValue(mockXrSession);
@@ -110,6 +115,56 @@ describe("Playground controls", () => {
     );
     expect(controls.props.style.zIndex).toBeGreaterThan(0);
   });
+
+  it.each(["android", "ios", "windows"] as const)("requests 2x MSAA on %s", async (platform) => {
+    jest.replaceProperty(Platform, "OS", platform);
+    let renderer: TestRenderer.ReactTestRenderer;
+    await act(async () => {
+      renderer = TestRenderer.create(<App />);
+    });
+
+    expect(renderer!.root.findByType("EngineView").props.antiAliasing).toBe(2);
+  });
+
+  it.each([
+    ["ios", false, false, false],
+    ["ios", true, false, true],
+    ["ios", false, true, true],
+    ["android", false, false, true],
+    ["windows", true, false, false],
+  ] as const)(
+    "shows the slider on %s with bridgeless=%s and Fabric manager=%s: %s",
+    async (platform, bridgeless, fabricManager, expected) => {
+      jest.replaceProperty(Platform, "OS", platform);
+      jest.spyOn(console, "warn").mockImplementation(() => {});
+      const bridgelessDescriptor = Object.getOwnPropertyDescriptor(global, "RN$Bridgeless");
+      const fabricDescriptor = Object.getOwnPropertyDescriptor(global, "nativeFabricUIManager");
+      try {
+        Object.defineProperty(global, "RN$Bridgeless", {
+          configurable: true, value: bridgeless,
+        });
+        Object.defineProperty(global, "nativeFabricUIManager", {
+          configurable: true, value: fabricManager ? {} : undefined,
+        });
+        let renderer: TestRenderer.ReactTestRenderer;
+        await act(async () => {
+          renderer = TestRenderer.create(<App />);
+        });
+        expect(renderer!.root.findAllByType("Slider")).toHaveLength(expected ? 1 : 0);
+      } finally {
+        if (bridgelessDescriptor) {
+          Object.defineProperty(global, "RN$Bridgeless", bridgelessDescriptor);
+        } else {
+          Reflect.deleteProperty(global, "RN$Bridgeless");
+        }
+        if (fabricDescriptor) {
+          Object.defineProperty(global, "nativeFabricUIManager", fabricDescriptor);
+        } else {
+          Reflect.deleteProperty(global, "nativeFabricUIManager");
+        }
+      }
+    }
+  );
 
   it("shows an error when XR cannot start", async () => {
     mockCreateDefaultXRExperienceAsync.mockRejectedValue(

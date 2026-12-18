@@ -1,6 +1,7 @@
 #include "NativeSmokeTests.h"
 #include "NativeArchiveProbe.h"
 #include "RetainedNativeObject.h"
+#include "TextDecoderTests.h"
 
 #include <exception>
 #include <stdexcept>
@@ -109,6 +110,6 @@ const char *Run() {
   if (typeid(*base) != typeid(Derived)) {
     return "Cross-archive type_info mismatch";
   }
-  return nullptr;
+  return RunTextDecoderTests();
 }
 } // namespace NativeTests

@@ -80,6 +80,7 @@ target_link_libraries(BabylonNative
     Window
     Scheduling
     XMLHttpRequest
+    TextDecoder
     ShaderCache
     Canvas
     ${ADDITIONAL_LIBRARIES})

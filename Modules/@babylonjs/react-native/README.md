@@ -18,6 +18,8 @@ Use the React version required by your React Native application. React Native 0.
 
 To load formats such as glTF, also install `@babylonjs/loaders` at the same version as `@babylonjs/core` and import it in your application.
 
+BRN installs a native `TextDecoder` when it initializes if the runtime does not already provide one. This adds a global to host applications that lack it. Native initialization is asynchronous, so applications importing `@babylonjs/loaders` before initialization still need a `TextDecoder` polyfill installed before those imports, as in the Playground. The native fallback supports UTF-8 and UTF-16 only; `fatal: true`, `ignoreBOM: true`, streaming decode, and `DataView` input throw or are unsupported. For example, OBJ automatic detection cannot reliably decode GB18030 with this fallback; use a full polyfill when these features are needed.
+
 ### Dependencies
 
 The package declares `@babylonjs/core` (>=9.0.0), `react`, `react-native`, and `react-native-permissions` (>=3.0.0) as **peer dependencies**. Add them to your application and resolve any peer dependency errors or warnings during installation.
@@ -49,7 +51,7 @@ Both React Native architectures are supported; the consuming app selects one at 
 
 - **Android**: follows `newArchEnabled` in `android/gradle.properties`. With `true`, the module registers a TurboModule and a Fabric `EngineView` component (validated with Fabric/bridgeless); with `false`, it uses the legacy native module and view manager.
 - **Windows**: follows the React Native Windows project type. Win32/Composition apps (`RnwNewArch`) use the Fabric `EngineView` component; UWP apps use the legacy XAML view manager. Snapshots are not supported on the new architecture.
-- **iOS**: only the legacy architecture is supported. Set `ENV['RCT_NEW_ARCH_ENABLED'] = '0'` at the top of your `Podfile`, before loading React Native's pod scripts, then rerun `pod install`.
+- **iOS**: follows `RCT_NEW_ARCH_ENABLED` when installing CocoaPods. The new architecture uses a Fabric `EngineView` component; the legacy architecture uses the existing view manager. Rerun `pod install` and rebuild after changing architectures.
 
 #### Babylon Native versions and RTTI
 
@@ -57,7 +59,7 @@ The Babylon.js column below records the package's `@babylonjs/core` peer depende
 
 | Babylon React Native version | Babylon.js peer dependency | Babylon Native commit |
 | ---------------------------- | -------------------------- | --------------------- |
-| Latest                       | >=9.0.0                    | [32fc73660da7ebe5a2f8a243a4d96c07ac7b1d7c](https://github.com/BabylonJS/BabylonNative/commit/32fc73660da7ebe5a2f8a243a4d96c07ac7b1d7c) |
+| Latest                       | >=9.0.0                    | [8f440cddd60b8610435fb0bcd2818f09b6cb0e9b](https://github.com/BabylonJS/BabylonNative/commit/8f440cddd60b8610435fb0bcd2818f09b6cb0e9b) |
 | 2.0.10                       | >=9.0.0                    | [57d591c8acd08770eb02177e066a8d73e20546b5](https://github.com/BabylonJS/BabylonNative/commit/57d591c8acd08770eb02177e066a8d73e20546b5) |
 | 2.0.8                        | >=9.0.0                    | [37d30f54649543290ad25c6c3626c247c1372773](https://github.com/BabylonJS/BabylonNative/commit/37d30f54649543290ad25c6c3626c247c1372773) |
 | 2.0.7                        | >=9.0.0                    | [f4d9efbeeabcfec24105373b99e54fe147669fc1](https://github.com/BabylonJS/BabylonNative/commit/f4d9efbeeabcfec24105373b99e54fe147669fc1) |

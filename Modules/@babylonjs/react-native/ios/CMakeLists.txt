@@ -109,6 +109,7 @@ target_link_libraries(BabylonNative
     ShaderCache
     ShaderCompiler
     XMLHttpRequest
+    TextDecoder
     Canvas
     ${ADDITIONAL_LIBRARIES})
 

@@ -21,6 +21,7 @@
 #include <Babylon/Polyfills/Window.h>
 #include <Babylon/Polyfills/XMLHttpRequest.h>
 #include <Babylon/Polyfills/Canvas.h>
+#include <Babylon/Polyfills/TextDecoder.h>
 
 #include <DispatchFunction.h>
 
@@ -72,6 +73,44 @@ namespace BabylonNative
             Babylon::Plugins::NativeTracing::Initialize(m_env);
 
             // Initialize Babylon Native polyfills
+            if (m_env.Global().Get("TextDecoder").IsUndefined())
+            {
+                Babylon::Polyfills::TextDecoder::Initialize(m_env);
+                // JSI evaluates this without Metro's class transform on Hermes.
+                jsiRuntime.evaluateJavaScript(
+                    std::make_shared<jsi::StringBuffer>(R"JS(
+                        (() => {
+                            const NativeTextDecoder = globalThis.TextDecoder;
+                            const decoders = new WeakMap();
+                            function TextDecoder(encoding, options) {
+                                if (!new.target) {
+                                    throw new TypeError("TextDecoder requires new.");
+                                }
+                                if (options != null && typeof options !== "object") {
+                                    throw new TypeError("TextDecoder options must be an object.");
+                                }
+                                if (options && options.fatal) {
+                                    throw new TypeError("The native TextDecoder fallback does not support fatal decoding.");
+                                }
+                                if (options && options.ignoreBOM) {
+                                    throw new TypeError("The native TextDecoder fallback does not support ignoreBOM.");
+                                }
+                                decoders.set(this, new NativeTextDecoder(encoding));
+                            }
+                            TextDecoder.prototype.decode = function decode(input, options) {
+                                if (options != null && typeof options !== "object") {
+                                    throw new TypeError("TextDecoder.decode options must be an object.");
+                                }
+                                if (options && options.stream) {
+                                    throw new TypeError("The native TextDecoder fallback does not support streaming.");
+                                }
+                                return decoders.get(this).decode(input);
+                            };
+                            globalThis.TextDecoder = TextDecoder;
+                        })()
+                    )JS"),
+                    "BabylonNativeTextDecoder.js");
+            }
             Babylon::Polyfills::Window::Initialize(m_env);
 
             // NOTE: React Native's XMLHttpRequest is slow and allocates a lot of memory. This does not override
