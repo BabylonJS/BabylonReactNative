@@ -24,9 +24,13 @@ The package declares `@babylonjs/core` (>=9.0.0), `react`, `react-native`, and `
 
 Importing `@babylonjs/react-native` does not initialize its native runtime. Initialization starts automatically when your application uses `useEngine()` or mounts `EngineView`; there is no separate setup call. If Babylon is an optional feature in your app, defer mounting that part of the component tree until the feature is needed.
 
+Unlike earlier releases, importing the package alone no longer makes `BabylonNative`, `_native`, or Babylon's camera API available. Wait until `useEngine()` returns an engine before using native features such as `FontFace.load()` or `CaptureSession`. With the native camera plugin enabled, initialization installs `navigator.mediaDevices.getUserMedia` and its permission check.
+
+You can still set `Tools.PerformanceLogLevel` after importing the package and before mounting a view: the last requested level takes effect when native initialization succeeds.
+
 `useEngine` uses `react-native-permissions` to request camera access for XR and native camera use. Follow the [react-native-permissions setup instructions](https://github.com/zoontek/react-native-permissions#setup): enable the `Camera` permission handler in your iOS `Podfile`, provide `NSCameraUsageDescription` in `Info.plist`, and declare `android.permission.CAMERA` in `AndroidManifest.xml` when using these features.
 
-The native camera and XR plugins can be [disabled at build time](#plugins-selection), but `react-native-permissions` is still a declared peer dependency and is imported by the JavaScript module.
+The native camera and XR plugins can be [disabled at build time](#plugins-selection). `react-native-permissions` remains a peer dependency and is loaded when requesting camera access on Android or iOS.
 
 Metro cannot bundle `@babylonjs/core` 9.38's `Materials/Textures/HTML/htmlInCanvasPolyfill.js`, which calls `import()` with a non-literal specifier. If your app imports the `@babylonjs/core` barrel, redirect that file to a stub in your Metro `resolveRequest`, as the Playground does in [`metro.config.js`](https://github.com/BabylonJS/BabylonReactNative/blob/master/Apps/Playground/metro.config.js) with [`metro-shims/htmlInCanvasPolyfill.js`](https://github.com/BabylonJS/BabylonReactNative/blob/master/Apps/Playground/metro-shims/htmlInCanvasPolyfill.js). HTML-in-Canvas is a browser feature and isn't available in React Native.
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
-import { Engine, WebXRSessionManager, WebXRExperienceHelper, Color4, Tools, VideoTexture } from '@babylonjs/core';
+import { Engine, WebXRSessionManager, WebXRExperienceHelper, Color4 } from '@babylonjs/core';
 import { ReactNativeEngine } from './ReactNativeEngine';
 import { requestCameraPermissionAsync } from './CameraPermission';
 
@@ -73,76 +73,6 @@ if (!console.time) {
             consoleTimes.delete(label);
             console.log(`${label}: ${end - start} ms`);
         }
-    }
-}
-
-// Hook Tools performance counter functions to forward to NativeTracing.
-// Ideally this should be hooked more directly in Babylon.js so it works with Babylon Native as well, but we need to determine a pattern for augmenting Babylon.js with Babylon Native specific JS logic.
-declare var _native: {
-    enablePerformanceLogging(): void,
-    disablePerformanceLogging(): void,
-    startPerformanceCounter(counter: string): unknown,
-    endPerformanceCounter(counter: unknown): void,
-};
-
-{
-    const setPerformanceLogLevel: ((level: number) => void) | undefined = Object.getOwnPropertyDescriptor(Tools, "PerformanceLogLevel")?.set;
-    if (!setPerformanceLogLevel) {
-        console.warn(`NativeTracing was not hooked into Babylon.js performance logging because the Tools.PerformanceLogLevel property does not exist.`);
-    } else {
-        // Keep a map of trace region opaque pointers since Tools.EndPerformanceCounter just takes a counter name as an argument.
-        const traceRegions = new Map<string, unknown>();
-        let currentLevel = Tools.PerformanceNoneLogLevel;
-        Object.defineProperty(Tools, "PerformanceLogLevel", {
-            set: (level: number) => {
-                // No-op if the log level isn't changing, otherwise we can end up with multiple wrapper layers repeating the same work.
-                if (level !== currentLevel) {
-                    currentLevel = level;
-
-                    // Invoke the original PerformanceLevel setter.
-                    setPerformanceLogLevel(currentLevel);
-
-                    if (currentLevel === Tools.PerformanceNoneLogLevel) {
-                        _native.disablePerformanceLogging();
-                    } else {
-                        _native.enablePerformanceLogging();
-
-                        // When Tools.PerformanceLogLevel is set, it assigns the Tools.StartPerformanceCounter and Tools.EndPerformanceCounter functions, so we need to assign
-                        // these functions again in order to wrap them.
-
-                        const originalStartPerformanceCounter = Tools.StartPerformanceCounter;
-                        Tools.StartPerformanceCounter = (counterName: string, condition = true) => {
-                            // Call into native before so the time it takes is not captured in the JS perf counter interval.
-                            if (condition) {
-                                if (traceRegions.has(counterName)) {
-                                    console.warn(`Performance counter '${counterName}' already exists.`);
-                                } else {
-                                    traceRegions.set(counterName, _native.startPerformanceCounter(counterName));
-                                }
-                            }
-
-                            originalStartPerformanceCounter(counterName, condition);
-                        };
-
-                        const originalEndPerformanceCounter = Tools.EndPerformanceCounter;
-                        Tools.EndPerformanceCounter = (counterName: string, condition = true) => {
-                            originalEndPerformanceCounter(counterName, condition);
-
-                            // Call into native after so the time it takes is not captured in the JS perf counter interval.
-                            if (condition) {
-                                const traceRegion = traceRegions.get(counterName);
-                                if (traceRegion) {
-                                    _native.endPerformanceCounter(traceRegion);
-                                    traceRegions.delete(counterName);
-                                } else {
-                                    console.warn(`Performance counter '${counterName}' does not exist.`);
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-        });
     }
 }
 
