@@ -12,12 +12,15 @@ project(':babylonjs_react-native') {
             }
         }
         dependencies {
+            implementation 'com.facebook.react:hermes-android'
             androidTestImplementation 'androidx.test:runner:1.6.2'
             androidTestImplementation 'androidx.test.ext:junit:1.2.1'
         }
         androidComponents.finalizeDsl { dsl ->
             // The standalone instrumentation APK must carry the runtime libraries that the published AAR excludes.
             dsl.packaging.jniLibs.pickFirsts.addAll(dsl.packaging.jniLibs.excludes)
+            // Both the CMake prefab target and the Hermes AAR supply the same library.
+            dsl.packaging.jniLibs.pickFirsts.add('**/libhermes.so')
             dsl.packaging.jniLibs.excludes.clear()
         }
     }

@@ -3,19 +3,16 @@ target_sources(NativeEngine PRIVATE "${CMAKE_CURRENT_LIST_DIR}/NativeArchiveProb
 
 if(ANDROID)
     set(TEST_HOST ReactNativeBabylon)
+    find_package(hermes-engine REQUIRED CONFIG)
+    target_link_libraries(${TEST_HOST} hermes-engine::libhermes)
     target_sources(${TEST_HOST} PRIVATE
-        "${CMAKE_CURRENT_LIST_DIR}/NativeSmokeTests.cpp"
         "${CMAKE_CURRENT_LIST_DIR}/android/NativeSmokeTests.cpp")
-    target_include_directories(${TEST_HOST} PRIVATE "${CMAKE_CURRENT_LIST_DIR}")
 else()
     set(TEST_HOST BabylonNativeSmokeTests)
     add_executable(BabylonNativeSmokeTests MACOSX_BUNDLE
-        "${CMAKE_CURRENT_LIST_DIR}/NativeSmokeTests.cpp"
-        "${CMAKE_CURRENT_LIST_DIR}/TextDecoderTests.cpp"
         "${REACTNATIVE_DIR}/ReactCommon/jsc/JSCRuntime.cpp"
         "${CMAKE_CURRENT_LIST_DIR}/ios/main.mm")
     target_include_directories(BabylonNativeSmokeTests PRIVATE
-        "${CMAKE_CURRENT_LIST_DIR}"
         "${REACTNATIVE_DIR}/ReactCommon/jsc")
     target_link_libraries(BabylonNativeSmokeTests PRIVATE
         BabylonNative
@@ -29,5 +26,8 @@ else()
         XCODE_ATTRIBUTE_CLANG_ENABLE_OBJC_ARC YES)
 endif()
 
-target_include_directories(${TEST_HOST} PRIVATE "${BABYLON_REACT_NATIVE_SHARED_DIR}")
+target_sources(${TEST_HOST} PRIVATE
+    "${CMAKE_CURRENT_LIST_DIR}/NativeSmokeTests.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/TextDecoderTests.cpp")
+target_include_directories(${TEST_HOST} PRIVATE "${CMAKE_CURRENT_LIST_DIR}" "${BABYLON_REACT_NATIVE_SHARED_DIR}")
 target_compile_options(${TEST_HOST} PRIVATE -frtti -fexceptions)

@@ -6,7 +6,7 @@ Android CI follows BabylonNative's test setup: Ubuntu 24.04 with KVM acceleratio
 
 The same C++ tests exercise:
 
-- BRN's actual `BabylonNative::Initialize` registration of the native `TextDecoder` fallback on iOS, including UTF-8/UTF-16 decoding and TypeErrors for unsupported `fatal`, `ignoreBOM`, and streaming options.
+- BRN's `BabylonNative::Initialize` registration of the native `TextDecoder` fallback on Android (Hermes) and iOS (JavaScriptCore), including preservation of an existing decoder, UTF-8/UTF-16 decoding and TypeErrors for unsupported `fatal`, `ignoreBOM`, and streaming options.
 - `dynamic_cast` and `typeid` across a translation unit compiled into the actual `NativeEngine` archive, using that target's RTTI policy.
 - Host catches of an archive-thrown `std::invalid_argument`, libc++-thrown `std::invalid_argument` and `std::out_of_range`, and a libc++ exception caught through `std::exception`.
 - Retention and retirement of replaced graphics resources across multiple updates.
