@@ -3,7 +3,7 @@
   "devDependencies": {
     "chalk": "^4.1.1",
     "fancy-log": "^2.0.0",
-    "glob": "14.0.6",
+    "glob": "15.0.14",
     "gulp": "^5.0.1",
     "gulp-rename": "2.1.0",
     "shelljs": "^0.10.0"
